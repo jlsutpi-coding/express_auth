@@ -36,8 +36,6 @@ app.post("/api/auth", passport.authenticate("local"), (req, res) => {
 });
 
 app.get("/api/auth/status", (req, res) => {
-  console.log(req.user);
-  console.log(req.session);
   if (req.isAuthenticated()) {
     res.status(200).send({ msg: "User is authenticated.", user: req.user });
   } else {

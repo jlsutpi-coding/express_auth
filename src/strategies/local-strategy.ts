@@ -2,16 +2,14 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { prisma } from "../lib/prisma";
 import { comparePassword } from "../util/helpers";
-import type { User } from "../util/constants";
+import type { User } from "../../generated/prisma";
 
 passport.serializeUser((user, done) => {
-  console.log("Serializing user:", user);
   const u = user as User;
   done(null, u.id);
 });
 
 passport.deserializeUser(async (id, done) => {
-  console.log("Deserializing user with ID:", id);
   try {
     const user = await prisma.user.findUnique({
       where: { id: id as string },
@@ -27,7 +25,6 @@ passport.deserializeUser(async (id, done) => {
 
 export default passport.use(
   new LocalStrategy(async (username, password, done) => {
-    console.log("Authenticating user with username:", username);
     try {
       const user = await prisma.user.findFirst({
         where: { username },

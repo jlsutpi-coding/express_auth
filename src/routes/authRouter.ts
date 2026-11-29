@@ -31,7 +31,6 @@ authRouter.post(
 
     try {
       const hashedPassword = hashPassword(password);
-      console.log("Hashed user:", hashedPassword);
       const createdUsers = await prisma.user.create({
         data: {
           username,
@@ -41,7 +40,6 @@ authRouter.post(
         select: { id: true, username: true, displayName: true },
       });
 
-      console.log("Created user:", createdUsers);
       return res.status(201).send({ msg: `User created: ${createdUsers.id}` });
     } catch (error) {
       console.error("Error creating user:", error);
@@ -51,7 +49,6 @@ authRouter.post(
 );
 
 authRouter.post("/login", passport.authenticate("local"), (req, res) => {
-  console.log(req.session);
   return res
     .status(200)
     .send({ msg: "Authentication successful.", user: req.user });
@@ -62,7 +59,6 @@ authRouter.get(
   "/discord/redirect",
   passport.authenticate("discord"),
   (req, res) => {
-    console.log(req.session);
     return res
       .status(200)
       .send({ msg: "Discord authentication successful.", user: req.user });
