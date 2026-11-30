@@ -1,52 +1,48 @@
 import express, { type Request, type Response } from "express";
 
-import { createUserValidationSchema } from "../util/validationSchema";
-
-import { checkSchema, matchedData, validationResult } from "express-validator";
-
 import { hashPassword } from "../util/helpers";
 
 import { prisma } from "../lib/prisma";
 import passport from "passport";
 import "../strategies/discord-strategy";
 import "../strategies/local-strategy";
+import { validateRegisterUser } from "../util/authValidator";
+import { Prisma } from "../../generated/prisma";
 
 const authRouter = express.Router();
 
-authRouter.post(
-  "/register",
-  checkSchema(createUserValidationSchema),
+authRouter.post("/register", async (req: Request, res: Response) => {
+  const validation = validateRegisterUser(req.body);
 
-  async (req: Request, res: Response) => {
-    const results = validationResult(req);
-    if (!results.isEmpty()) {
-      return res.status(400).json({ errors: results.array() });
+  if (!validation.success) {
+    return res.status(400).json({ errors: validation.error });
+  }
+
+  const { password, username, displayName } = validation.data;
+
+  try {
+    const hashedPassword = await hashPassword(password);
+    const createdUsers = await prisma.user.create({
+      data: {
+        username,
+        displayName: displayName ?? null,
+        password: hashedPassword,
+      },
+      select: { id: true, username: true, displayName: true },
+    });
+
+    return res.status(201).send({ msg: `User created: ${createdUsers.id}` });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return res.status(409).send({ msg: "Username already taken." });
     }
-
-    const { password, username, displayName } = matchedData(req) as {
-      username: string;
-      displayName?: string;
-      password: string;
-    };
-
-    try {
-      const hashedPassword = hashPassword(password);
-      const createdUsers = await prisma.user.create({
-        data: {
-          username,
-          displayName: displayName ?? null,
-          password: hashedPassword,
-        },
-        select: { id: true, username: true, displayName: true },
-      });
-
-      return res.status(201).send({ msg: `User created: ${createdUsers.id}` });
-    } catch (error) {
-      console.error("Error creating user:", error);
-      return res.status(500).send({ msg: "Internal server error." });
-    }
-  },
-);
+    console.error("Error creating user:", error);
+    return res.status(500).send({ msg: "Internal server error." });
+  }
+});
 
 authRouter.post("/login", passport.authenticate("local"), (req, res) => {
   return res
