@@ -1,25 +1,22 @@
 import express from "express";
-import cookieParser from "cookie-parser";
 import appRouter from "./routes";
 import passport from "passport";
 import "./strategies/local-strategy";
 
 import expressSession from "express-session";
-import "dotenv/config";
 import { PrismaSessionStore } from "@quixo3/prisma-session-store";
 import { prisma } from "./lib/prisma";
+import { env } from "./config/env";
 const app = express();
 
-const PORT = process.env.PORT || 3000;
-
-app.use(cookieParser("SutPi@154"));
+const PORT = env.PORT;
 
 app.use(express.json());
 
 app.use(
   expressSession({
     cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 },
-    secret: "Nawram@154",
+    secret: env.COOKIE_SECRET as string,
     resave: false,
     saveUninitialized: false,
     store: new PrismaSessionStore(prisma, {
