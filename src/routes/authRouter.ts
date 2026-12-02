@@ -78,4 +78,13 @@ authRouter.post("/logout", (req, res) => {
     });
   });
 });
+
+authRouter.get("/status", (req, res) => {
+  if (req.isAuthenticated()) {
+    res.status(200).send({ msg: "User is authenticated.", user: req.user });
+  } else {
+    res.status(401).send({ msg: "User is not authenticated." });
+  }
+});
+
 export default authRouter;

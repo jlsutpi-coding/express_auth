@@ -28,17 +28,6 @@ app.use(
 
 app.use(passport.initialize());
 app.use(passport.session());
-app.post("/api/auth", passport.authenticate("local"), (req, res) => {
-  res.status(200).send({ msg: "Authentication successful.", user: req.user });
-});
-
-app.get("/api/auth/status", (req, res) => {
-  if (req.isAuthenticated()) {
-    res.status(200).send({ msg: "User is authenticated.", user: req.user });
-  } else {
-    res.status(401).send({ msg: "User is not authenticated." });
-  }
-});
 
 app.use(appRouter);
 
