@@ -12,6 +12,7 @@ model User {
   username    String           @unique
   displayName String?
   password    String?
+  role        Role             @default(USER)
   identities  SocialIdentity[]
 }
 
@@ -31,4 +32,9 @@ model Session {
   sid       String   @unique
   data      String   @db.MediumText
   expiresAt DateTime
+}
+
+enum Role {
+  USER
+  ADMIN
 }

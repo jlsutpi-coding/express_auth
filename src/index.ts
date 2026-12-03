@@ -1,12 +1,18 @@
 import express from "express";
-import appRouter from "./routes";
+import { type Request, type Response } from "express";
+
 import passport from "passport";
 import "./strategies/local-strategy";
 
 import expressSession from "express-session";
 import { PrismaSessionStore } from "@quixo3/prisma-session-store";
+
 import { prisma } from "./lib/prisma";
 import { env } from "./config/env";
+
+import userRouter from "./routes/user.route";
+import authRouter from "./routes/auth.route";
+
 const app = express();
 
 const PORT = env.PORT;
@@ -29,7 +35,12 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.use(appRouter);
+app.use("/api/users", userRouter);
+app.use("/api/auth", authRouter);
+
+app.get("/", (req: Request, res: Response) => {
+  res.status(200).send({ msg: "Welcome to the API!" });
+});
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

@@ -39,3 +39,53 @@ export const registerUser = async (req: Request, res: Response) => {
     return res.status(500).send({ msg: "Internal server error." });
   }
 };
+
+// @desc Handle user login
+// @route POST /api/auth/login
+// @access Public
+export const loginUser = (req: Request, res: Response) => {
+  return res
+    .status(200)
+    .send({ msg: "Authentication successful.", user: req.user });
+};
+
+// @desc Handle Discord login redirect
+// @route GET /api/auth/discord/redirect
+// @access Public
+export const discordLoginRedirect = (req: Request, res: Response) => {
+  return res
+    .status(200)
+    .send({ msg: "Discord authentication successful.", user: req.user });
+};
+
+// @desc Check authentication status
+// @route GET /api/auth/status
+// @access Public
+export const checkAuthStatus = (req: Request, res: Response) => {
+  if (req.isAuthenticated()) {
+    res.status(200).send({ msg: "User is authenticated.", user: req.user });
+  } else {
+    res.status(401).send({ msg: "User is not authenticated." });
+  }
+};
+
+// @desc Handle user logout
+// @route POST /api/auth/logout
+// @access Public
+export const logoutUser = (req: Request, res: Response) => {
+  if (!req.user) {
+    return res.status(401).send({ msg: "User is not authenticated." });
+  }
+  req.logout((err) => {
+    if (err) {
+      return res.status(500).send({ msg: "Error occurred while logging out." });
+    }
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).send({ msg: "Error destroying session." });
+      }
+      res.clearCookie("connect.sid");
+      return res.status(200).send({ msg: "User logged out successfully." });
+    });
+  });
+};

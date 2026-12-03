@@ -1,16 +1,9 @@
-import z from "zod";
 import {
   RegisterValidationSchema,
   type RegisterInput,
 } from "../schemas/validation.schema";
 
-type ValidationResult<T> =
-  | { success: true; error: null; data: T }
-  | {
-      success: false;
-      error: z.core.$ZodIssue[];
-      data: null;
-    };
+import type { ValidationResult } from "../types/validaton.type";
 
 export const validateRegisterUser = (
   data: unknown,
