@@ -1,7 +1,8 @@
+import type { Prisma } from "../../generated/prisma";
 import {
   RegisterValidationSchema,
   type RegisterInput,
-} from "../schemas/validation.schema";
+} from "../schemas/auth.schema";
 
 import type { ValidationResult } from "../types/validaton.type";
 

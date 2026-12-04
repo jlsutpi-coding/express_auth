@@ -1,9 +1,14 @@
 // types/express.d.ts
-import type { User as PrismaUser } from "../generated/prisma";
 
 declare global {
   namespace Express {
-    interface User extends PrismaUser {}
+    interface User {
+      id: string;
+      username: string;
+      displayName: string | null;
+      role: "USER" | "ADMIN";
+      // NO password field — safer
+    }
   }
 }
 

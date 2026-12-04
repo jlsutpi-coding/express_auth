@@ -1,18 +1,21 @@
+import {} from "../schemas/auth.schema";
 import {
-  GetUserValidationSchema,
-  type GetUserInput,
-} from "../schemas/validation.schema";
+  UpdateUserProfileSchema,
+  type UpdateUserProfileInput,
+} from "../schemas/users.schema";
 
 import type { ValidationResult } from "../types/validaton.type";
 
-export const validateGetUser = (
+export const validateUpdateUserProfile = (
   data: unknown,
-): ValidationResult<GetUserInput> => {
-  const reuslt = GetUserValidationSchema.safeParse(data);
-  if (!reuslt.success) {
+): ValidationResult<UpdateUserProfileInput> => {
+  const result = UpdateUserProfileSchema.safeParse(data);
+
+  // check if validation failed
+  if (!result.success) {
     return {
       success: false,
-      error: reuslt.error.issues,
+      error: result.error.issues,
       data: null,
     };
   }
@@ -20,6 +23,6 @@ export const validateGetUser = (
   return {
     success: true,
     error: null,
-    data: reuslt.data,
+    data: result.data,
   };
 };
