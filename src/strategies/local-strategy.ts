@@ -39,7 +39,7 @@ export default passport.use(
       if (!user) {
         return done(null, false, { message: "Invalid username or password." });
       }
-      if (!user.password || !comparePassword(password, user.password)) {
+      if (!user.password || !(await comparePassword(password, user.password))) {
         return done(null, false, { message: "Invalid username or password." });
       }
 
