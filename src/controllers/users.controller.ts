@@ -1,7 +1,6 @@
 import express, { type Request, type Response } from "express";
 import { validateUpdateUserProfile } from "../util/userValidators";
 import { prisma } from "../lib/prisma";
-import bcrypt from "bcrypt";
 
 // @desc Get user profile
 // @route GET /api/users/profile

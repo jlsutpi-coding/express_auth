@@ -2,10 +2,9 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { prisma } from "../lib/prisma";
 import { comparePassword } from "../util/helpers";
-import type { User } from "../../generated/prisma";
 
 passport.serializeUser((user, done) => {
-  const u = user as User;
+  const u = user as Express.User;
   done(null, u.id);
 });
 
@@ -17,7 +16,15 @@ passport.deserializeUser(async (id, done) => {
     if (!user) {
       return done(new Error("User not found"));
     }
-    done(null, user);
+
+    const safeUser: Express.User = {
+      id: user.id,
+      username: user.username,
+      displayName: user.displayName,
+      role: user.role,
+    };
+
+    done(null, safeUser);
   } catch (err) {
     done(err);
   }
@@ -35,7 +42,14 @@ export default passport.use(
       if (!user.password || !comparePassword(password, user.password)) {
         return done(null, false, { message: "Invalid username or password." });
       }
-      return done(null, user);
+
+      const safeUser: Express.User = {
+        role: user.role,
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+      };
+      return done(null, safeUser);
     } catch (err) {
       return done(err);
     }
