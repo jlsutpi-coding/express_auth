@@ -20,7 +20,6 @@ passport.deserializeUser(async (id, done) => {
     const safeUser: Express.User = {
       id: user.id,
       username: user.username,
-      displayName: user.displayName,
       role: user.role,
     };
 
@@ -39,7 +38,10 @@ export default passport.use(
       if (!user) {
         return done(null, false, { message: "Invalid username or password." });
       }
-      if (!user.password || !(await comparePassword(password, user.password))) {
+      if (
+        !user.passwordHash ||
+        !(await comparePassword(password, user.passwordHash))
+      ) {
         return done(null, false, { message: "Invalid username or password." });
       }
 
@@ -47,7 +49,6 @@ export default passport.use(
         role: user.role,
         id: user.id,
         username: user.username,
-        displayName: user.displayName,
       };
       return done(null, safeUser);
     } catch (err) {

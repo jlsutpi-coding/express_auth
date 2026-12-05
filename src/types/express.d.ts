@@ -5,7 +5,6 @@ declare global {
     interface User {
       id: string;
       username: string;
-      displayName: string | null;
       role: "USER" | "ADMIN";
       // NO password field — safer
     }

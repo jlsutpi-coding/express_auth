@@ -8,12 +8,12 @@ datasource db {
 }
 
 model User {
-  id          String           @id @default(cuid())
-  username    String           @unique
-  displayName String?
-  password    String?
-  role        Role             @default(USER)
-  identities  SocialIdentity[]
+  id           String           @id @default(cuid())
+  username     String           @unique
+  email        String           @unique
+  passwordHash String?
+  role         Role             @default(USER)
+  identities   SocialIdentity[]
 }
 
 model SocialIdentity {

@@ -14,17 +14,17 @@ export const registerUser = async (req: Request, res: Response) => {
     return res.status(400).json({ errors: validation.error });
   }
 
-  const { password, username, displayName } = validation.data;
+  const { password, username, email } = validation.data;
 
   try {
     const hashedPassword = await hashPassword(password);
     const createdUsers = await prisma.user.create({
       data: {
         username,
-        displayName: displayName ?? null,
-        password: hashedPassword,
+        email,
+        passwordHash: hashedPassword,
       },
-      select: { id: true, username: true, displayName: true },
+      select: { id: true, username: true, email: true },
     });
 
     return res.status(201).send({ msg: `User created: ${createdUsers.id}` });
