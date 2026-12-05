@@ -28,11 +28,11 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     return res.status(401).json({ msg: "Unauthorized" });
   }
 
-  const { username, displayName } = validation.data;
+  const { username, email } = validation.data;
 
-  const updateData: { username?: string; displayName?: string } = {};
+  const updateData: { username?: string; email?: string } = {};
   if (username !== undefined) updateData.username = username;
-  if (displayName !== undefined) updateData.displayName = displayName;
+  if (email !== undefined) updateData.email = email;
 
   if (Object.keys(updateData).length === 0) {
     return res.status(400).json({ msg: "No fields to update" });
@@ -42,7 +42,7 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     const updateUser = await prisma.user.update({
       where: { id: req.user.id },
       data: updateData,
-      select: { id: true, username: true, displayName: true, role: true },
+      select: { id: true, username: true, role: true, email: true },
     });
     return res.status(200).json({ msg: "Profile updated", user: updateUser });
   } catch (error: any) {
@@ -67,38 +67,38 @@ export const updatePassword = async (req: Request, res: Response) => {
     return res.status(401).json({ msg: "Unauthorized." });
   }
 
-  // try {
-  //   // Fetch the user from the database using the authenticated user's ID
-  //   const user = await prisma.user.findUnique({
-  //     where: { id: req.user.id },
-  //   });
-  //   if (!user) {
-  //     return res.status(404).json({ msg: "User not found" });
-  //   }
-  //   if (user.password === null) {
-  //     return res
-  //       .status(400)
-  //       .json({ msg: "User does not have a password set." });
-  //   }
+  try {
+    // Fetch the user from the database using the authenticated user's ID
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+    });
+    if (!user) {
+      return res.status(404).json({ msg: "User not found" });
+    }
+    if (user.passwordHash === null) {
+      return res
+        .status(400)
+        .json({ msg: "User does not have a password set." });
+    }
 
-  //   const { currentPassword, newPassword } = validatoin.data;
-  //   // validate the current password
-  //   const validPassword = comparePassword(currentPassword, user.password);
-  //   if (!validPassword) {
-  //     return res.status(400).json({ msg: "Current password is incorrect." });
-  //   }
+    const { currentPassword, newPassword } = validatoin.data;
+    // validate the current password
+    const validPassword = comparePassword(currentPassword, user.passwordHash);
+    if (!validPassword) {
+      return res.status(400).json({ msg: "Current password is incorrect." });
+    }
 
-  //   // Hash the new password
-  //   const hashedNewPassword = await hashPassword(newPassword);
+    // Hash the new password
+    const hashedNewPassword = await hashPassword(newPassword);
 
-  //   await prisma.user.update({
-  //     where: { id: user.id },
-  //     data: { password: hashedNewPassword },
-  //   });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: hashedNewPassword },
+    });
 
-  //   return res.status(200).json({ msg: "Password changed successfully." });
-  // } catch (error) {
-  //   console.log(error);
-  //   return res.status(500).json({ msg: "Internal server error." });
-  // }
+    return res.status(200).json({ msg: "Password changed successfully." });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ msg: "Internal server error." });
+  }
 };

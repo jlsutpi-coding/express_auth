@@ -1,8 +1,17 @@
 import z from "zod";
 
 export const UpdateUserProfileSchema = z.object({
-  username: z.string().min(3).max(20).trim().optional(),
-  displayName: z.string().min(2).max(100).trim().optional(),
+  username: z
+    .string()
+    .min(3)
+    .max(20)
+    .trim()
+    .regex(
+      /^[a-zA-Z0-9_]+$/,
+      "Username can only contain letters, numbers, and underscores.",
+    )
+    .optional(),
+  email: z.email().max(100).trim().optional(),
 });
 
 export const UpdateUserPasswordSchema = z.object({
