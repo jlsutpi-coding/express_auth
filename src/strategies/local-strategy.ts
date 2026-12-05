@@ -30,29 +30,42 @@ passport.deserializeUser(async (id, done) => {
 });
 
 export default passport.use(
-  new LocalStrategy(async (username, password, done) => {
-    try {
-      const user = await prisma.user.findFirst({
-        where: { username },
-      });
-      if (!user) {
-        return done(null, false, { message: "Invalid username or password." });
-      }
-      if (
-        !user.passwordHash ||
-        !(await comparePassword(password, user.passwordHash))
-      ) {
-        return done(null, false, { message: "Invalid username or password." });
-      }
+  new LocalStrategy(
+    {
+      usernameField: "identifier",
+      passwordField: "password",
+    },
 
-      const safeUser: Express.User = {
-        role: user.role,
-        id: user.id,
-        username: user.username,
-      };
-      return done(null, safeUser);
-    } catch (err) {
-      return done(err);
-    }
-  }),
+    async (identifier, password, done) => {
+      try {
+        const user = await prisma.user.findFirst({
+          where: {
+            OR: [{ username: identifier }, { email: identifier }],
+          },
+        });
+        if (!user) {
+          return done(null, false, {
+            message: "Invalid username or password.",
+          });
+        }
+        if (
+          !user.passwordHash ||
+          !(await comparePassword(password, user.passwordHash))
+        ) {
+          return done(null, false, {
+            message: "Invalid username or password.",
+          });
+        }
+
+        const safeUser: Express.User = {
+          role: user.role,
+          id: user.id,
+          username: user.username,
+        };
+        return done(null, safeUser);
+      } catch (err) {
+        return done(err);
+      }
+    },
+  ),
 );
