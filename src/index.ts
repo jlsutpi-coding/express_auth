@@ -12,6 +12,7 @@ import { env } from "./config/env";
 
 import userRouter from "./routes/user.route";
 import authRouter from "./routes/auth.route";
+import adminRouter from "./routes/admin.route";
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.use(passport.session());
 
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).send({ msg: "Welcome to the API!" });
