@@ -9,7 +9,7 @@ export const RegisterValidationSchema = z.object({
     .regex(/^[a-zA-Z0-9_]+$/, {
       message: "Username can only contain letters, numbers, and underscores.",
     }),
-  email: z.email().max(100).trim(),
+  email: z.email(),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters long.")

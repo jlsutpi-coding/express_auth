@@ -11,7 +11,7 @@ export const UpdateUserProfileSchema = z.object({
       "Username can only contain letters, numbers, and underscores.",
     )
     .optional(),
-  email: z.email().max(100).trim().optional(),
+  email: z.email().optional(),
 });
 
 export const UpdateUserPasswordSchema = z.object({
