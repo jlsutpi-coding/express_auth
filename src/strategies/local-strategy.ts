@@ -20,6 +20,7 @@ passport.deserializeUser(async (id, done) => {
     const safeUser: Express.User = {
       id: user.id,
       username: user.username,
+      email: user.email,
       role: user.role,
     };
 
@@ -60,6 +61,7 @@ export default passport.use(
         const safeUser: Express.User = {
           role: user.role,
           id: user.id,
+          email: user.email,
           username: user.username,
         };
         return done(null, safeUser);
