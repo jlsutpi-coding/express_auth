@@ -14,12 +14,12 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
-    "@types/node": "^26.6.3",
+    "@types/node": "^26.6.11",
     "@types/passport": "^1.0.17",
     "@types/passport-discord": "^0.1.15",
     "@types/passport-local": "^1.0.38",
-    "prisma": "^7.10.0",
-    "tsx": "^4.23.13",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "dependencies": {
@@ -39,9 +39,12 @@
     "zod": "^4.6.7"
   },
   "allowScripts": {
-    "@prisma/engines@7.10.0": true,
     "bcrypt@6.0.0": true,
     "esbuild@0.28.2": true,
-    "prisma@7.10.0": true
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
+  },
+  "overrides": {
+    "effect": "3.22.4"
   }
 }
