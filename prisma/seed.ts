@@ -1,7 +1,7 @@
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../generated/prisma/client";
 import { baseEnv } from "../src/config/env";
-import { hashPassword } from "../src/util/helpers";
+import { hashPassword } from "../src/utils/helpers";
 
 const adapter = new PrismaMariaDb(baseEnv.DATABASE_URL);
 const prisma = new PrismaClient({ adapter });

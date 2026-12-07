@@ -1,6 +1,7 @@
 import express from "express";
 import { requireAdmin } from "../middlewares/users.middleware";
 import {
+  deleteUserById,
   getAllUsers,
   getUserById,
   updateUserRole,
@@ -20,3 +21,6 @@ export default adminRouter;
 
 // 3. Promote/Demote a user (e.g., make them ADMIN)
 adminRouter.patch("/users/:id/role", validateUserId, updateUserRole);
+
+// 4. Delete a user
+adminRouter.delete("/users/:id", validateUserId, deleteUserById);

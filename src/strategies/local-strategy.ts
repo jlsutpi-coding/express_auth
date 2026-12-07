@@ -1,7 +1,7 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { prisma } from "../lib/prisma";
-import { comparePassword } from "../util/helpers";
+import { comparePassword } from "../utils/helpers";
 
 passport.serializeUser((user, done) => {
   const u = user as Express.User;

@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/prisma";
 import { prisma } from "../lib/prisma";
-import { hashPassword } from "../util/helpers";
+import { hashPassword } from "../utils/helpers";
 import type { Request, Response } from "express";
 import { validateRegisterUser } from "../validators/auth.validator";
 
