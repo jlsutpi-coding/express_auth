@@ -1,9 +1,10 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { validateUserRole } from "../validators/admin.validator";
 
 // @desc get All User from Admin
 // @route GET /api/admin/users
-// @access Private(admin)
+// @access Private(ADMIN)
 export const getAllUsers = async (req: Request, res: Response) => {
   try {
     const allUsers = await prisma.user.findMany({
@@ -18,7 +19,7 @@ export const getAllUsers = async (req: Request, res: Response) => {
 
 // @desc Get one user by ID
 // @route GET /api/admin/:id
-// @access Private(admin)
+// @access Private(ADMIN)
 export const getUserById = async (
   req: Request<{ id: string }>,
   res: Response,
@@ -41,5 +42,55 @@ export const getUserById = async (
   } catch (error) {
     console.error("Error fetching user by ID from admin: ", error);
     return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// @desc Promote/Demote a user (make ADMIN)
+// @route /api/admin/users/:id/role
+// @access Private(ADMIN)
+export const updateUserRole = async (
+  req: Request<{ id: string }, {}, { role: "ADMIN" | "USER" }>,
+  res: Response,
+) => {
+  const { id } = req.params;
+
+  const result = validateUserRole(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({ error: result.error });
+  }
+  const { role } = result.data;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+    });
+    if (!user) {
+      return res.status(404).json({ error: "User not found with given ID" });
+    }
+    const updatedUser = await prisma.user.update({
+      where: {
+        id,
+      },
+      data: {
+        role,
+      },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        role: true,
+      },
+    });
+
+    return res.status(200).json({
+      msg: "Updated user role",
+      user: updatedUser,
+    });
+  } catch (error) {
+    console.error("Updating role form admin", error);
+    return res.status(500).json({
+      error: "Internal server error",
+    });
   }
 };

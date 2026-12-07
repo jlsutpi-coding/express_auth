@@ -2,7 +2,7 @@ import express, { type Request, type Response } from "express";
 import {
   validateUpdateUserPassword,
   validateUpdateUserProfile,
-} from "../util/userValidators";
+} from "../validators/user.validator";
 import { prisma } from "../lib/prisma";
 import { comparePassword, hashPassword } from "../util/helpers";
 
