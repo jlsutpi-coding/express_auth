@@ -1,15 +1,14 @@
-import type { Prisma } from "../../generated/prisma";
 import {
-  RegisterValidationSchema,
+  registerValidationSchema,
   type RegisterInput,
 } from "../schemas/auth.schema";
 
-import type { ValidationResult } from "../types/validaton.type";
+import type { ValidationResult } from "../types/validation.type";
 
 export const validateRegisterUser = (
   data: unknown,
 ): ValidationResult<RegisterInput> => {
-  const result = RegisterValidationSchema.safeParse(data);
+  const result = registerValidationSchema.safeParse(data);
 
   // check if validation failed
   if (!result.success) {

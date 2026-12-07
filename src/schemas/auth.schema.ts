@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const RegisterValidationSchema = z.object({
+export const registerValidationSchema = z.object({
   username: z
     .string()
     .min(3)
@@ -16,4 +16,4 @@ export const RegisterValidationSchema = z.object({
     .max(100, "Password must be at most 100 characters long."),
 });
 
-export type RegisterInput = z.infer<typeof RegisterValidationSchema>;
+export type RegisterInput = z.infer<typeof registerValidationSchema>;

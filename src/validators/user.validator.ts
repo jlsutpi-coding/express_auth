@@ -1,17 +1,17 @@
 import {} from "../schemas/auth.schema";
 import {
-  UpdateUserPasswordSchema,
-  UpdateUserProfileSchema,
+  updateUserPasswordSchema,
+  updateUserProfileSchema,
   type UpdateUserPasswordInput,
   type UpdateUserProfileInput,
 } from "../schemas/users.schema";
 
-import type { ValidationResult } from "../types/validaton.type";
+import type { ValidationResult } from "../types/validation.type";
 
 export const validateUpdateUserProfile = (
   data: unknown,
 ): ValidationResult<UpdateUserProfileInput> => {
-  const result = UpdateUserProfileSchema.safeParse(data);
+  const result = updateUserProfileSchema.safeParse(data);
 
   // check if validation failed
   if (!result.success) {
@@ -32,7 +32,7 @@ export const validateUpdateUserProfile = (
 export const validateUpdateUserPassword = (
   data: unknown,
 ): ValidationResult<UpdateUserPasswordInput> => {
-  const result = UpdateUserPasswordSchema.safeParse(data);
+  const result = updateUserPasswordSchema.safeParse(data);
 
   // check if validation failed
   if (!result.success) {
