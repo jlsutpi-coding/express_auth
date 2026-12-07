@@ -23,8 +23,8 @@ const appSchema = z.object({
   DISCORD_CLIENT_SECRET: z.string().min(1, "Discord Client Secret is required"),
   DISCORD_CALLBACK_URL: z.url("Must be a valid callback URL"),
 
-  PORT: z.string().min(1, "PORT is required"),
-  COOKIE_SECRET: z.string().min(1, "COOKIE_SECRET is required"),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  COOKIE_SECRET: z.string().min(32, "COOKIE_SECRET is required"),
 });
 
 // Infer TypeScript type directly from the Zod schema
