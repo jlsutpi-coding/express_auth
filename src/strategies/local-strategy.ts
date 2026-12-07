@@ -14,7 +14,7 @@ passport.deserializeUser(async (id, done) => {
       where: { id: id as string },
     });
     if (!user) {
-      return done(new Error("User not found"));
+      return done(null, false);
     }
 
     const safeUser: Express.User = {

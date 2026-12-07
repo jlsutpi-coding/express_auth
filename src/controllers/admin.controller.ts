@@ -104,7 +104,6 @@ export const deleteUserById = async (
 ) => {
   const currentUser = req.user as Express.User;
   const { id } = req.params;
-  console.log(currentUser);
   // Self-delete guard
   if (currentUser.id === id) {
     return res
@@ -127,6 +126,7 @@ export const deleteUserById = async (
         error: "Cannot delete another admin",
       });
     }
+
     await prisma.user.delete({
       where: { id },
     });
