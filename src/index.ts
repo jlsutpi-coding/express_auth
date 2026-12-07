@@ -23,7 +23,7 @@ app.use(express.json());
 app.use(
   expressSession({
     cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 },
-    secret: env.COOKIE_SECRET as string,
+    secret: env.COOKIE_SECRET,
     resave: false,
     saveUninitialized: false,
     store: new PrismaSessionStore(prisma, {
