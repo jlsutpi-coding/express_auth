@@ -4,7 +4,7 @@ import {
   validateUpdateUserProfile,
 } from "../validators/user.validator";
 import { prisma } from "../lib/prisma";
-import { comparePassword, hashPassword } from "../util/helpers";
+import { comparePassword, hashPassword } from "../utils/helpers";
 
 // @desc Get user profile
 // @route GET /api/users/profile
@@ -58,10 +58,10 @@ export const updateUserProfile = async (req: Request, res: Response) => {
 // @route PATCH /api/users/password
 // @access Private (User)
 export const updatePassword = async (req: Request, res: Response) => {
-  const validatoin = validateUpdateUserPassword(req.body);
+  const validation = validateUpdateUserPassword(req.body);
 
-  if (!validatoin.success) {
-    return res.status(400).json({ error: validatoin.error });
+  if (!validation.success) {
+    return res.status(400).json({ error: validation.error });
   }
   if (!req.user) {
     return res.status(401).json({ msg: "Unauthorized." });
@@ -81,7 +81,7 @@ export const updatePassword = async (req: Request, res: Response) => {
         .json({ msg: "User does not have a password set." });
     }
 
-    const { currentPassword, newPassword } = validatoin.data;
+    const { currentPassword, newPassword } = validation.data;
     // validate the current password
     const validPassword = comparePassword(currentPassword, user.passwordHash);
     if (!validPassword) {

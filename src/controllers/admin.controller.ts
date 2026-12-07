@@ -94,3 +94,48 @@ export const updateUserRole = async (
     });
   }
 };
+
+// @desc Delete user by ID
+// @route /api/admin/users/:id
+// @access private
+export const deleteUserById = async (
+  req: Request<{ id: string }>,
+  res: Response,
+) => {
+  const currentUser = req.user as Express.User;
+  const { id } = req.params;
+  console.log(currentUser);
+  // Self-delete guard
+  if (currentUser.id === id) {
+    return res
+      .status(400)
+      .json({ error: "You can not delete your own account" });
+  }
+
+  try {
+    const targetUser = await prisma.user.findUnique({
+      where: { id },
+    });
+    if (!targetUser) {
+      return res.status(400).json({
+        error: "User not found",
+      });
+    }
+
+    if (targetUser.role === "ADMIN") {
+      return res.status(403).json({
+        error: "Cannot delete another admin",
+      });
+    }
+    await prisma.user.delete({
+      where: { id },
+    });
+
+    return res.status(200).json({
+      msg: "User deleted successfully!",
+    });
+  } catch (error) {
+    console.error("Deleting a user from ID", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
