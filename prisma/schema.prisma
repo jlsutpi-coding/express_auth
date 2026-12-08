@@ -10,18 +10,22 @@ datasource db {
 model User {
   id           String           @id @default(cuid())
   username     String           @unique
-  email        String           @unique
+  displayName  String?
+  email        String?          @unique
   passwordHash String?
   role         Role             @default(USER)
   identities   SocialIdentity[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 }
 
 model SocialIdentity {
-  id         String @id @default(cuid())
-  provider   String // e.g., "DISCORD", "GOOGLE"
+  id         String       @id @default(cuid())
+  provider   AuthProvider // e.g., "DISCORD", "GOOGLE"
   providerId String // The user's ID from the provider
-  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId     String
+  createdAt  DateTime     @default(now())
 
   @@unique([provider, providerId])
   @@index([userId])
@@ -32,9 +36,16 @@ model Session {
   sid       String   @unique
   data      String   @db.MediumText
   expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 enum Role {
   USER
   ADMIN
+}
+
+enum AuthProvider {
+  DISCORD
+  GOOGLE
 }

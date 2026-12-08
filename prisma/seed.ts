@@ -2,61 +2,104 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../generated/prisma/client";
 import { baseEnv } from "../src/config/env";
 import { hashPassword } from "../src/utils/helpers";
+import { registerValidationSchema } from "../src/schemas/auth.schema";
+import z from "zod";
+import {
+  normalizeDisplayName,
+  normalizeEmail,
+  normalizeIdentifier,
+} from "../src/utils/normalize";
 
 const adapter = new PrismaMariaDb(baseEnv.DATABASE_URL);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
   // ---- Admin user ----
-  const hashedPasswordAdmin = await hashPassword(baseEnv.ADMIN_PASSWORD);
+
+  const result = registerValidationSchema.safeParse({
+    email: baseEnv.ADMIN_EMAIL,
+    username: baseEnv.ADMIN_NAME,
+    displayName: baseEnv.ADMIN_NAME,
+    password: baseEnv.ADMIN_PASSWORD,
+  });
+
+  if (!result.success) {
+    console.error(
+      "Admin seed validation failed:",
+      z.treeifyError(result.error),
+    );
+    process.exit(1);
+  }
+
+  const hashedPasswordAdmin = await hashPassword(result.data.password);
+  const normalizedUsername = normalizeIdentifier(result.data.username);
+  const normalizedDisplayName = normalizeDisplayName(
+    result.data.displayName,
+    normalizedUsername,
+  );
+  const normalizedEmail = normalizeEmail(result.data.email);
+
+  if (!normalizedEmail) {
+    console.error("Admin seed requires a valid AdMIN_EMAIL.");
+    process.exit(1);
+  }
+
   const admin = await prisma.user.upsert({
-    where: { email: baseEnv.ADMIN_EMAIL },
+    where: { email: normalizedEmail },
     update: {
-      username: baseEnv.ADMIN_NAME,
+      username: normalizedUsername,
       passwordHash: hashedPasswordAdmin,
+      displayName: normalizedDisplayName,
       role: "ADMIN",
     },
     create: {
-      username: baseEnv.ADMIN_NAME,
-      email: baseEnv.ADMIN_EMAIL,
+      username: normalizedUsername,
       passwordHash: hashedPasswordAdmin,
+      email: normalizedEmail,
+      displayName: normalizedDisplayName,
       role: "ADMIN",
     },
-    select: { id: true, email: true, username: true },
+    select: { id: true, email: true, username: true, displayName: true },
   });
 
   console.log("Admin user created:", admin);
 
   //  ---- Normal user ----
 
-  const defaultPassword = "User@123";
-  const hashedPassword = await hashPassword(defaultPassword);
+  // const defaultPassword = "User@123";
+  // const hashedPassword = await hashPassword(defaultPassword);
 
-  const users = Array.from({ length: 5 }, (_, i) => {
-    const number = i + 1;
-    return {
-      username: `User ${number}`,
-      email: `user${number}@gmail.com`,
-      passwordHash: hashedPassword,
-      role: "USER" as const,
-    };
-  });
+  // const users = Array.from({ length: 5 }, (_, i) => {
+  //   const number = i + 1;
+  //   return {
+  //     username: `User ${number}`,
+  //     email: `user${number}@gmail.com`,
+  //     passwordHash: hashedPassword,
+  //     role: "USER" as const,
+  //   };
+  // });
 
-  for (const user of users) {
-    const created = await prisma.user.upsert({
-      where: {
-        email: user.email,
-      },
-      update: {
-        username: user.username,
-        passwordHash: user.passwordHash,
-        role: user.role,
-      },
-      create: user,
-      select: { id: true, username: true, email: true, role: true },
-    });
-    console.log("Normal user created", created);
-  }
+  // for (const user of users) {
+  //   const created = await prisma.user.upsert({
+  //     where: {
+  //       email: user.email,
+  //     },
+  //     update: {
+  //       username: user.username,
+  //       passwordHash: user.passwordHash,
+  //       role: user.role,
+  //     },
+  //     create: user,
+  //     select: {
+  //       id: true,
+  //       username: true,
+  //       email: true,
+  //       role: true,
+  //       displayName: true,
+  //     },
+  //   });
+  //   console.log("Normal user created", created);
+  // }
   console.log("Seeding complete!");
 }
 
