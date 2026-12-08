@@ -2,7 +2,9 @@ import express from "express";
 import { type Request, type Response } from "express";
 
 import passport from "passport";
+import "./config/passport";
 import "./strategies/local-strategy";
+import "./strategies/discord-strategy";
 
 import expressSession from "express-session";
 import { PrismaSessionStore } from "@quixo3/prisma-session-store";

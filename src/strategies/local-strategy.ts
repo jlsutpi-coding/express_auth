@@ -2,33 +2,7 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { prisma } from "../lib/prisma";
 import { comparePassword } from "../utils/helpers";
-
-passport.serializeUser((user, done) => {
-  const u = user as Express.User;
-  done(null, u.id);
-});
-
-passport.deserializeUser(async (id, done) => {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: id as string },
-    });
-    if (!user) {
-      return done(null, false);
-    }
-
-    const safeUser: Express.User = {
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      role: user.role,
-    };
-
-    done(null, safeUser);
-  } catch (err) {
-    done(err);
-  }
-});
+import { normalizeIdentifier } from "../utils/normalize";
 
 export default passport.use(
   new LocalStrategy(
@@ -39,31 +13,27 @@ export default passport.use(
 
     async (identifier, password, done) => {
       try {
+        const normalizedIdentifier = normalizeIdentifier(identifier);
         const user = await prisma.user.findFirst({
           where: {
-            OR: [{ username: identifier }, { email: identifier }],
+            OR: [
+              { username: normalizedIdentifier },
+              { email: normalizedIdentifier },
+            ],
           },
         });
-        if (!user) {
-          return done(null, false, {
-            message: "Invalid username or password.",
-          });
-        }
+
         if (
+          !user ||
           !user.passwordHash ||
           !(await comparePassword(password, user.passwordHash))
         ) {
           return done(null, false, {
-            message: "Invalid username or password.",
+            message: "Invalid credentials.",
           });
         }
 
-        const safeUser: Express.User = {
-          role: user.role,
-          id: user.id,
-          email: user.email,
-          username: user.username,
-        };
+        const { passwordHash, ...safeUser } = user;
         return done(null, safeUser);
       } catch (err) {
         return done(err);
