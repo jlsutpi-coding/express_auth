@@ -10,8 +10,11 @@ passport.serializeUser((user, done) => {
 
 passport.deserializeUser(async (id, done) => {
   try {
+    if (typeof id !== "string" || !id) {
+      return done(null, false);
+    }
     const user = await prisma.user.findUnique({
-      where: { id: id as string },
+      where: { id },
       omit: { passwordHash: true },
     });
     if (!user) {

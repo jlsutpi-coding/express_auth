@@ -1,56 +1,78 @@
-import express, { type Request, type Response } from "express";
+import { type Request, type Response } from "express";
 import {
   validateUpdateUserPassword,
   validateUpdateUserProfile,
-} from "../validators/user.validator";
+} from "../validators/users.validator";
 import { prisma } from "../lib/prisma";
 import { comparePassword, hashPassword } from "../utils/helpers";
+import { normalizeDisplayName } from "../utils/normalize";
 
 // @desc Get user profile
 // @route GET /api/users/profile
 // @access Private (User)
 export const getUserProfile = (req: Request, res: Response) => {
+  if (!req.user) {
+    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+  }
   const user = req.user;
-  res.status(200).send({ msg: "User profile route is working!", user: user });
+  return res
+    .status(200)
+    .send({ ok: true, msg: "User profile route is working!", user: user });
 };
 
 // @desc Update user profile
 // @route PATCH /api/users/profile
 // @access Private (User)
 export const updateUserProfile = async (req: Request, res: Response) => {
+  if (!req.user) {
+    return res.status(401).json({ ok: false, msg: "Unauthorized" });
+  }
   const validation = validateUpdateUserProfile(req.body);
 
   if (!validation.success) {
-    return res.status(400).json({ error: validation.error });
+    return res
+      .status(400)
+      .json({ ok: false, msg: "Bad request.", error: validation.error });
   }
 
-  if (!req.user) {
-    return res.status(401).json({ msg: "Unauthorized" });
-  }
+  const { username, email, displayName } = validation.data;
 
-  const { username, email } = validation.data;
+  const updateData: {
+    username?: string;
+    email?: string | null;
+    displayName?: string;
+  } = {};
+  // to not adjust the old displayName
 
-  const updateData: { username?: string; email?: string } = {};
   if (username !== undefined) updateData.username = username;
   if (email !== undefined) updateData.email = email;
-
-  if (Object.keys(updateData).length === 0) {
-    return res.status(400).json({ msg: "No fields to update" });
+  if (displayName !== undefined) {
+    const fallbackName = req.user.displayName || req.user.username;
+    updateData.displayName = normalizeDisplayName(displayName, fallbackName);
   }
 
   try {
     const updateUser = await prisma.user.update({
       where: { id: req.user.id },
       data: updateData,
-      select: { id: true, username: true, role: true, email: true },
+      select: {
+        id: true,
+        username: true,
+        role: true,
+        email: true,
+        displayName: true,
+        updatedAt: true,
+      },
     });
-    return res.status(200).json({ msg: "Profile updated", user: updateUser });
+    return res
+      .status(200)
+      .json({ ok: true, msg: "Profile updated", user: updateUser });
   } catch (error: any) {
     if (error.code === "P2002") {
-      return res.status(409).json({ msg: "Username is already taken." });
+      return res.status(409).json({ ok: false, msg: "Bad request." });
     }
-    console.error(error);
-    return res.status(500).json({ msg: "Internal server error." });
+    console.error("Updating User profile data", error);
+    return res.status(500).json({ ok: false, msg: "Internal server error." });
   }
 };
 
@@ -60,11 +82,14 @@ export const updateUserProfile = async (req: Request, res: Response) => {
 export const updatePassword = async (req: Request, res: Response) => {
   const validation = validateUpdateUserPassword(req.body);
 
-  if (!validation.success) {
-    return res.status(400).json({ error: validation.error });
-  }
   if (!req.user) {
-    return res.status(401).json({ msg: "Unauthorized." });
+    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+  }
+
+  if (!validation.success) {
+    return res
+      .status(400)
+      .json({ ok: false, msg: "Bad request.", error: validation.error });
   }
 
   try {
@@ -73,19 +98,20 @@ export const updatePassword = async (req: Request, res: Response) => {
       where: { id: req.user.id },
     });
     if (!user) {
-      return res.status(404).json({ msg: "User not found" });
+      return res.status(404).json({ ok: false, msg: "User not found." });
     }
     if (user.passwordHash === null) {
-      return res
-        .status(400)
-        .json({ msg: "User does not have a password set." });
+      return res.status(400).json({ ok: false, msg: "Bad request." });
     }
 
     const { currentPassword, newPassword } = validation.data;
     // validate the current password
-    const validPassword = comparePassword(currentPassword, user.passwordHash);
+    const validPassword = await comparePassword(
+      currentPassword,
+      user.passwordHash,
+    );
     if (!validPassword) {
-      return res.status(400).json({ msg: "Current password is incorrect." });
+      return res.status(400).json({ ok: false, msg: "Bad request." });
     }
 
     // Hash the new password
@@ -96,9 +122,11 @@ export const updatePassword = async (req: Request, res: Response) => {
       data: { passwordHash: hashedNewPassword },
     });
 
-    return res.status(200).json({ msg: "Password changed successfully." });
+    return res
+      .status(200)
+      .json({ ok: true, msg: "Password changed successfully." });
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({ msg: "Internal server error." });
+    console.error("Updating password error", error);
+    return res.status(500).json({ ok: false, msg: "Internal server error." });
   }
 };
