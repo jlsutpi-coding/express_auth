@@ -4,9 +4,8 @@ import { requireAuth } from "../middlewares/users.middleware";
 import {
   getUserProfile,
   updatePassword,
+  updateUserProfile,
 } from "../controllers/users.controller";
-
-import { updateUserProfile } from "../controllers/users.controller";
 
 const userRouter = express.Router();
 

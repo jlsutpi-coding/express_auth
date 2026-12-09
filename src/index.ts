@@ -1,5 +1,5 @@
 import express from "express";
-import { type Request, type Response } from "express";
+import { type Request, type Response, type NextFunction } from "express";
 
 import passport from "passport";
 import "./config/passport";
@@ -44,6 +44,14 @@ app.use("/api/admin", adminRouter);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).send({ msg: "Welcome to the API!" });
+});
+
+// Catch unknown route
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    ok: false,
+    msg: `Cannot find the ${req.originalUrl} on the server.`,
+  });
 });
 
 app.listen(PORT, () => {
