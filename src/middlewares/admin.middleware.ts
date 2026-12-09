@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { CustomError } from "../utils/CustomError";
 
 export const requireAdmin = (
   req: Request,
@@ -6,13 +7,11 @@ export const requireAdmin = (
   next: NextFunction,
 ) => {
   if (!req.isAuthenticated() || !req.user) {
-    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+    throw new CustomError("Unauthorized.", 401);
   }
 
   if (req.user.role !== "ADMIN") {
-    return res
-      .status(403)
-      .json({ ok: false, msg: "Forbidden: Admin access required" });
+    throw new CustomError("Admin access required.", 403);
   }
 
   return next();
@@ -26,7 +25,7 @@ export const validateUserId = (
   const { id } = req.params;
 
   if (!id) {
-    return res.status(400).json({ ok: false, msg: "User ID is required." });
+    throw new CustomError("Bad request.", 400);
   }
 
   // CUID : Prisma uses CUID to generate id (e.g., clx123abc...)
@@ -34,7 +33,7 @@ export const validateUserId = (
 
   const cuidRegex = /^c[a-z0-9]{24}$/;
   if (!id || !cuidRegex.test(id)) {
-    return res.status(400).json({ ok: false, msg: "Invalid User ID format" });
+    throw new CustomError("Invalid User ID format", 400);
   }
 
   next();

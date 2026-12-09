@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { validateUserRole } from "../validators/admin.validator";
 import { safeUserSelect } from "../types/user.select";
+import { CustomError } from "../utils/CustomError";
 
 // @desc get All User from Admin
 // @route GET /api/admin/users
@@ -16,7 +17,7 @@ export const getAllUsers = async (req: Request, res: Response) => {
       .json({ ok: true, msg: "Fetched all users", allUsers });
   } catch (error) {
     console.error("Error fetching all users from admin", error);
-    return res.status(500).json({ ok: false, msg: "Internal server error" });
+    throw new CustomError("Internal Server Error", 500);
   }
 };
 
@@ -36,7 +37,7 @@ export const getUserById = async (
     });
 
     if (!user) {
-      return res.status(404).json({ ok: false, msg: "User not found." });
+      throw new CustomError("User not found", 404);
     }
 
     return res.status(200).json({
@@ -46,7 +47,7 @@ export const getUserById = async (
     });
   } catch (error) {
     console.error("Error fetching user by ID from admin: ", error);
-    return res.status(500).json({ ok: false, msg: "Internal server error" });
+    throw new CustomError("Internal Server Error", 500);
   }
 };
 
@@ -60,21 +61,17 @@ export const updateUserRole = async (
   const { id } = req.params;
 
   if (!req.user) {
-    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+    throw new CustomError("Unauthorized.", 401);
   }
 
   if (req.user.id === id) {
-    return res
-      .status(400)
-      .json({ ok: false, msg: "You cannot change your own role." });
+    throw new CustomError("You cannot change your own role.", 400);
   }
 
   const result = validateUserRole(req.body);
 
   if (!result.success) {
-    return res
-      .status(400)
-      .json({ ok: false, msg: "Bad request.", errors: result.error });
+    throw new CustomError("Bad request.", 400, result.error);
   }
 
   const { role } = result.data;
@@ -82,10 +79,7 @@ export const updateUserRole = async (
   try {
     const targetUser = await prisma.user.findUnique({ where: { id } });
     if (!targetUser) {
-      return res.status(404).json({
-        ok: false,
-        msg: "User not found.",
-      });
+      throw new CustomError("User not found.", 404);
     }
 
     const updatedUser = await prisma.user.update({
@@ -105,10 +99,8 @@ export const updateUserRole = async (
     });
   } catch (error) {
     console.error("Updating role from admin", error);
-    return res.status(500).json({
-      ok: false,
-      msg: "Internal server error",
-    });
+
+    throw new CustomError("Internal Server Error", 500);
   }
 };
 
@@ -121,14 +113,12 @@ export const deleteUserById = async (
 ) => {
   const currentUser = req.user;
   if (!currentUser) {
-    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+    throw new CustomError("Unauthorized.", 401);
   }
   const { id } = req.params;
   // Self-delete guard
   if (currentUser.id === id) {
-    return res
-      .status(400)
-      .json({ ok: false, msg: "You can not delete your own account." });
+    throw new CustomError("You cannot delete your own account.", 400);
   }
 
   try {
@@ -136,17 +126,11 @@ export const deleteUserById = async (
       where: { id },
     });
     if (!targetUser) {
-      return res.status(404).json({
-        ok: false,
-        msg: "User not found.",
-      });
+      throw new CustomError("User not found.", 404);
     }
 
     if (targetUser.role === "ADMIN") {
-      return res.status(403).json({
-        ok: false,
-        msg: "Cannot delete another admin.",
-      });
+      throw new CustomError("You cannot delete another admin.", 403);
     }
 
     await prisma.user.delete({
@@ -159,6 +143,6 @@ export const deleteUserById = async (
     });
   } catch (error) {
     console.error("Deleting a user from ID", error);
-    return res.status(500).json({ ok: false, msg: "Internal server error" });
+    throw new CustomError("Internal Server Error", 500);
   }
 };

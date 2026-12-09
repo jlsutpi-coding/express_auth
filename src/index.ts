@@ -1,5 +1,5 @@
 import express from "express";
-import { type Request, type Response } from "express";
+import { type Request, type Response, type NextFunction } from "express";
 
 import passport from "passport";
 import "./config/passport";
@@ -15,6 +15,8 @@ import { env } from "./config/env";
 import userRouter from "./routes/user.route";
 import authRouter from "./routes/auth.route";
 import adminRouter from "./routes/admin.route";
+import { notFound } from "./middlewares/notFound";
+import { errorHandler } from "./middlewares/errorHandler";
 
 const app = express();
 
@@ -43,8 +45,13 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 
 app.get("/", (req: Request, res: Response) => {
-  res.status(200).send({ msg: "Welcome to the API!" });
+  res.status(200).send({ ok: true, msg: "Welcome to the API!" });
 });
+
+// Catch unknown route
+app.use(notFound);
+
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
