@@ -7,13 +7,14 @@ import { prisma } from "../lib/prisma";
 import { comparePassword, hashPassword } from "../utils/helpers";
 import { normalizeDisplayName } from "../utils/normalize";
 import { safeUserSelect } from "../types/user.select";
+import { CustomError } from "../utils/CustomError";
 
 // @desc Get user profile
 // @route GET /api/users/profile
 // @access Private (User)
 export const getUserProfile = (req: Request, res: Response) => {
   if (!req.user) {
-    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+    throw new CustomError("Unauthorized.", 401);
   }
   const user = req.user;
   return res
@@ -26,14 +27,12 @@ export const getUserProfile = (req: Request, res: Response) => {
 // @access Private (User)
 export const updateUserProfile = async (req: Request, res: Response) => {
   if (!req.user) {
-    return res.status(401).json({ ok: false, msg: "Unauthorized" });
+    throw new CustomError("Unauthorized.", 401);
   }
   const validation = validateUpdateUserProfile(req.body);
 
   if (!validation.success) {
-    return res
-      .status(400)
-      .json({ ok: false, msg: "Bad request.", error: validation.error });
+    throw new CustomError("Bad request.", 400);
   }
 
   const { username, email, displayName } = validation.data;
@@ -63,10 +62,10 @@ export const updateUserProfile = async (req: Request, res: Response) => {
       .json({ ok: true, msg: "Profile updated", user: updateUser });
   } catch (error: any) {
     if (error.code === "P2002") {
-      return res.status(409).json({ ok: false, msg: "Bad request." });
+      throw new CustomError("Bad request.", 409);
     }
     console.error("Updating User profile data", error);
-    return res.status(500).json({ ok: false, msg: "Internal server error." });
+    throw new CustomError("Internal Server Error", 500);
   }
 };
 
@@ -77,13 +76,11 @@ export const updatePassword = async (req: Request, res: Response) => {
   const validation = validateUpdateUserPassword(req.body);
 
   if (!req.user) {
-    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+    throw new CustomError("Unauthorized", 401);
   }
 
   if (!validation.success) {
-    return res
-      .status(400)
-      .json({ ok: false, msg: "Bad request.", error: validation.error });
+    throw new CustomError("Bad request.", 400);
   }
 
   try {
@@ -92,10 +89,10 @@ export const updatePassword = async (req: Request, res: Response) => {
       where: { id: req.user.id },
     });
     if (!user) {
-      return res.status(404).json({ ok: false, msg: "User not found." });
+      throw new CustomError("User not found.", 404);
     }
     if (user.passwordHash === null) {
-      return res.status(400).json({ ok: false, msg: "Bad request." });
+      throw new CustomError("Bad request.", 400);
     }
 
     const { currentPassword, newPassword } = validation.data;
@@ -105,7 +102,7 @@ export const updatePassword = async (req: Request, res: Response) => {
       user.passwordHash,
     );
     if (!validPassword) {
-      return res.status(400).json({ ok: false, msg: "Bad request." });
+      throw new CustomError("Bad request.", 400);
     }
 
     // Hash the new password
@@ -121,6 +118,6 @@ export const updatePassword = async (req: Request, res: Response) => {
       .json({ ok: true, msg: "Password changed successfully." });
   } catch (error) {
     console.error("Updating password error", error);
-    return res.status(500).json({ ok: false, msg: "Internal server error." });
+    throw new CustomError("Internal Server Error", 500);
   }
 };

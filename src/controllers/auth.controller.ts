@@ -9,6 +9,7 @@ import {
   normalizeIdentifier,
 } from "../utils/normalize";
 import { safeUserSelect } from "../types/user.select";
+import { CustomError } from "../utils/CustomError";
 
 // @desc Register a new user
 // @route POST /api/auth
@@ -18,11 +19,7 @@ export const registerUser = async (req: Request, res: Response) => {
   const validation = validateRegisterUser(req.body);
 
   if (!validation.success) {
-    return res.status(400).json({
-      ok: false,
-      msg: "Bad request",
-      errors: validation.error,
-    });
+    throw new CustomError("Bad request.", 400, validation.error);
   }
 
   // 2. Normalize fields before storing
@@ -57,12 +54,10 @@ export const registerUser = async (req: Request, res: Response) => {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      return res
-        .status(409)
-        .json({ ok: false, msg: "Username or email already taken." });
+      throw new CustomError("Username or email already taken.", 409);
     }
     console.error("Error creating user:", error);
-    return res.status(500).json({ ok: false, msg: "Internal server error." });
+    throw new CustomError("Internal Server Error", 500);
   }
 };
 
@@ -97,9 +92,7 @@ export const checkAuthStatus = (req: Request, res: Response) => {
       user: req.user,
     });
   } else {
-    return res
-      .status(401)
-      .json({ ok: false, msg: "User is not authenticated." });
+    throw new CustomError("User is not authenticated.", 401);
   }
 };
 
@@ -108,22 +101,15 @@ export const checkAuthStatus = (req: Request, res: Response) => {
 // @access Public
 export const logoutUser = (req: Request, res: Response) => {
   if (!req.user) {
-    return res
-      .status(401)
-      .json({ ok: false, msg: "User is not authenticated." });
+    throw new CustomError("User is not authenticated.", 401);
   }
   req.logout((err) => {
     if (err) {
-      return res.status(500).json({
-        ok: false,
-        msg: "Error occurred while logging out.",
-      });
+      throw new CustomError("Error occurred while logging out.", 500);
     }
     req.session.destroy((err) => {
       if (err) {
-        return res
-          .status(500)
-          .json({ ok: false, msg: "Error destroying session." });
+        throw new CustomError("Error destroying session.", 500);
       }
       res.clearCookie("connect.sid");
       return res
