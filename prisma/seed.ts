@@ -9,6 +9,7 @@ import {
   normalizeEmail,
   normalizeIdentifier,
 } from "../src/utils/normalize";
+import { safeUserSelect } from "../src/types/user.select";
 
 const adapter = new PrismaMariaDb(baseEnv.DATABASE_URL);
 const prisma = new PrismaClient({ adapter });
@@ -59,7 +60,7 @@ async function main() {
       displayName: normalizedDisplayName,
       role: "ADMIN",
     },
-    select: { id: true, email: true, username: true, displayName: true },
+    select: safeUserSelect,
   });
 
   console.log("Admin user created:", admin);

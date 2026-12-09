@@ -8,6 +8,7 @@ import {
   normalizeEmail,
   normalizeIdentifier,
 } from "../utils/normalize";
+import { safeUserSelect } from "../types/user.select";
 
 // @desc Register a new user
 // @route POST /api/auth
@@ -45,7 +46,7 @@ export const registerUser = async (req: Request, res: Response) => {
         passwordHash: hashedPassword,
         displayName: normalizedDisplayName,
       },
-      select: { id: true, username: true, email: true, displayName: true },
+      select: safeUserSelect,
     });
 
     return res

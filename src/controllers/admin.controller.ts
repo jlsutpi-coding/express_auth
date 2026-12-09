@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { validateUserRole } from "../validators/admin.validator";
+import { safeUserSelect } from "../types/user.select";
 
 // @desc get All User from Admin
 // @route GET /api/admin/users
@@ -8,17 +9,19 @@ import { validateUserRole } from "../validators/admin.validator";
 export const getAllUsers = async (req: Request, res: Response) => {
   try {
     const allUsers = await prisma.user.findMany({
-      select: { id: true, username: true, email: true, role: true },
+      select: safeUserSelect,
     });
-    return res.status(200).json({ msg: "get all user form admin", allUsers });
+    return res
+      .status(200)
+      .json({ ok: true, msg: "Fetched all users", allUsers });
   } catch (error) {
-    console.error("Error fetching all users form  admin: ", error);
-    return res.status(500).json({ msg: "Internal server error" });
+    console.error("Error fetching all users from admin", error);
+    return res.status(500).json({ ok: false, msg: "Internal server error" });
   }
 };
 
-// @desc Get one user by ID
-// @route GET /api/admin/:id
+// @desc Fetch one user by ID
+// @route GET /api/admin/users/:id
 // @access Private(ADMIN)
 export const getUserById = async (
   req: Request<{ id: string }>,
@@ -29,19 +32,21 @@ export const getUserById = async (
   try {
     const user = await prisma.user.findUnique({
       where: { id },
-      select: { id: true, username: true, role: true, email: true },
+      select: safeUserSelect,
     });
-    if (user) {
-      return res.status(200).json({
-        msg: "Get user by Id",
-        user,
-      });
+
+    if (!user) {
+      return res.status(404).json({ ok: false, msg: "User not found." });
     }
 
-    return res.status(404).json({ error: "User not found" });
+    return res.status(200).json({
+      ok: true,
+      msg: "Fetched user by ID.",
+      user,
+    });
   } catch (error) {
     console.error("Error fetching user by ID from admin: ", error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ ok: false, msg: "Internal server error" });
   }
 };
 
@@ -54,20 +59,35 @@ export const updateUserRole = async (
 ) => {
   const { id } = req.params;
 
+  if (!req.user) {
+    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+  }
+
+  if (req.user.id === id) {
+    return res
+      .status(400)
+      .json({ ok: false, msg: "You cannot change your own role." });
+  }
+
   const result = validateUserRole(req.body);
 
   if (!result.success) {
-    return res.status(400).json({ error: result.error });
+    return res
+      .status(400)
+      .json({ ok: false, msg: "Bad request.", errors: result.error });
   }
+
   const { role } = result.data;
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id },
-    });
-    if (!user) {
-      return res.status(404).json({ error: "User not found with given ID" });
+    const targetUser = await prisma.user.findUnique({ where: { id } });
+    if (!targetUser) {
+      return res.status(404).json({
+        ok: false,
+        msg: "User not found.",
+      });
     }
+
     const updatedUser = await prisma.user.update({
       where: {
         id,
@@ -75,40 +95,40 @@ export const updateUserRole = async (
       data: {
         role,
       },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        role: true,
-      },
+      select: safeUserSelect,
     });
 
     return res.status(200).json({
-      msg: "Updated user role",
+      ok: true,
+      msg: "Updated user role.",
       user: updatedUser,
     });
   } catch (error) {
-    console.error("Updating role form admin", error);
+    console.error("Updating role from admin", error);
     return res.status(500).json({
-      error: "Internal server error",
+      ok: false,
+      msg: "Internal server error",
     });
   }
 };
 
 // @desc Delete user by ID
 // @route /api/admin/users/:id
-// @access private
+// @access Private(Admin)
 export const deleteUserById = async (
   req: Request<{ id: string }>,
   res: Response,
 ) => {
-  const currentUser = req.user as Express.User;
+  const currentUser = req.user;
+  if (!currentUser) {
+    return res.status(401).json({ ok: false, msg: "Unauthorized." });
+  }
   const { id } = req.params;
   // Self-delete guard
   if (currentUser.id === id) {
     return res
       .status(400)
-      .json({ error: "You can not delete your own account" });
+      .json({ ok: false, msg: "You can not delete your own account." });
   }
 
   try {
@@ -116,14 +136,16 @@ export const deleteUserById = async (
       where: { id },
     });
     if (!targetUser) {
-      return res.status(400).json({
-        error: "User not found",
+      return res.status(404).json({
+        ok: false,
+        msg: "User not found.",
       });
     }
 
     if (targetUser.role === "ADMIN") {
       return res.status(403).json({
-        error: "Cannot delete another admin",
+        ok: false,
+        msg: "Cannot delete another admin.",
       });
     }
 
@@ -132,10 +154,11 @@ export const deleteUserById = async (
     });
 
     return res.status(200).json({
-      msg: "User deleted successfully!",
+      ok: true,
+      msg: "User deleted successfully!.",
     });
   } catch (error) {
     console.error("Deleting a user from ID", error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ ok: false, msg: "Internal server error" });
   }
 };

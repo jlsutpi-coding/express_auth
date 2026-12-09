@@ -6,6 +6,7 @@ import {
 import { prisma } from "../lib/prisma";
 import { comparePassword, hashPassword } from "../utils/helpers";
 import { normalizeDisplayName } from "../utils/normalize";
+import { safeUserSelect } from "../types/user.select";
 
 // @desc Get user profile
 // @route GET /api/users/profile
@@ -55,14 +56,7 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     const updateUser = await prisma.user.update({
       where: { id: req.user.id },
       data: updateData,
-      select: {
-        id: true,
-        username: true,
-        role: true,
-        email: true,
-        displayName: true,
-        updatedAt: true,
-      },
+      select: safeUserSelect,
     });
     return res
       .status(200)
