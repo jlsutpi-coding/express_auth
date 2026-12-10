@@ -82,42 +82,36 @@ export const updatePassword = async (req: Request, res: Response) => {
   if (!validation.success) {
     throw new CustomError("Bad request.", 400);
   }
-
-  try {
-    // Fetch the user from the database using the authenticated user's ID
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-    });
-    if (!user) {
-      throw new CustomError("User not found.", 404);
-    }
-    if (user.passwordHash === null) {
-      throw new CustomError("Bad request.", 400);
-    }
-
-    const { currentPassword, newPassword } = validation.data;
-    // validate the current password
-    const validPassword = await comparePassword(
-      currentPassword,
-      user.passwordHash,
-    );
-    if (!validPassword) {
-      throw new CustomError("Bad request.", 400);
-    }
-
-    // Hash the new password
-    const hashedNewPassword = await hashPassword(newPassword);
-
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { passwordHash: hashedNewPassword },
-    });
-
-    return res
-      .status(200)
-      .json({ ok: true, msg: "Password changed successfully." });
-  } catch (error) {
-    console.error("Updating password error", error);
-    throw new CustomError("Internal Server Error", 500);
+  // Fetch the user from the database using the authenticated user's ID
+  const user = await prisma.user.findUnique({
+    where: { id: req.user.id },
+  });
+  if (!user) {
+    throw new CustomError("User not found.", 404);
   }
+  if (user.passwordHash === null) {
+    throw new CustomError("Bad request.", 400);
+  }
+
+  const { currentPassword, newPassword } = validation.data;
+  // validate the current password
+  const validPassword = await comparePassword(
+    currentPassword,
+    user.passwordHash,
+  );
+  if (!validPassword) {
+    throw new CustomError("Bad request.", 400);
+  }
+
+  // Hash the new password
+  const hashedNewPassword = await hashPassword(newPassword);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: hashedNewPassword },
+  });
+
+  return res
+    .status(200)
+    .json({ ok: true, msg: "Password changed successfully." });
 };
