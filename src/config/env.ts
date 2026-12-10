@@ -3,7 +3,7 @@ import "dotenv/config";
 import z from "zod";
 
 const baseSchema = z.object({
-  DATABASE_URL: z.url().min(1, "DATABASE_URL is required"),
+  DATABASE_URL: z.url().min(1, "DATABASE_URL is required."),
   ADMIN_NAME: z
     .string()
     .min(3)
@@ -17,14 +17,20 @@ const baseSchema = z.object({
 });
 
 const appSchema = z.object({
-  DATABASE_URL: z.url("Must be a valid database URL"),
+  DATABASE_URL: z.url("Must be a valid database URL."),
 
-  DISCORD_CLIENT_ID: z.string().min(1, "Discord Client ID is required"),
-  DISCORD_CLIENT_SECRET: z.string().min(1, "Discord Client Secret is required"),
-  DISCORD_CALLBACK_URL: z.url("Must be a valid callback URL"),
+  DISCORD_CLIENT_ID: z.string().min(1, "Discord Client ID is required."),
+  DISCORD_CLIENT_SECRET: z
+    .string()
+    .min(1, "Discord Client Secret is required."),
+  DISCORD_CALLBACK_URL: z.url("Must be a valid callback URL."),
+
+  GOOGLE_CLIENT_ID: z.string().min(1, "Google Client ID is required"),
+  GOOGLE_CLIENT_SECRET: z.string().min(1, "Google Client Secret is required."),
+  GOOGLE_CALLBACK_URL: z.string().min(1, "Must be a valid callback URL."),
 
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  COOKIE_SECRET: z.string().min(32, "COOKIE_SECRET is required"),
+  COOKIE_SECRET: z.string().min(32, "COOKIE_SECRET is required."),
 });
 
 // Infer TypeScript type directly from the Zod schema

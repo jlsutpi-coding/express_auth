@@ -81,6 +81,14 @@ export const discordLoginRedirect = (req: Request, res: Response) => {
   });
 };
 
+export const googleLoginRedirect = (req: Request, res: Response) => {
+  return res.status(200).json({
+    ok: true,
+    msg: "Google authentication successful.",
+    user: req.user,
+  });
+};
+
 // @desc Check authentication status
 // @route GET /api/auth/status
 // @access Public

@@ -3,6 +3,7 @@ import { Strategy as DiscordStrategy } from "passport-discord";
 import { prisma } from "../lib/prisma";
 import { env } from "../config/env";
 import { safeUserSelect } from "../types/user.select";
+import { CustomError } from "../utils/CustomError";
 
 export default passport.use(
   new DiscordStrategy(
@@ -33,25 +34,42 @@ export default passport.use(
         if (existingIdentity) {
           return done(null, existingIdentity.user);
         }
-        const email = profile.email !== undefined ? profile.email : null;
+        const email = profile.email ?? null;
+        const isEmailVerified = profile.verified;
 
-        // 2. If email exists, link Discord identity to existing user
+        // 2. Link only when email is present and not explicitly unverified
         if (email) {
-          const existingUser = await prisma.user.findUnique({
-            where: { email },
-            select: safeUserSelect,
-          });
-
-          if (existingUser) {
-            await prisma.socialIdentity.create({
-              data: {
-                provider: "DISCORD",
-                providerId: profile.id,
-                userId: existingUser.id,
-              },
+          if (isEmailVerified !== false) {
+            const existingUser = await prisma.user.findUnique({
+              where: { email },
+              select: safeUserSelect,
             });
 
-            return done(null, existingUser);
+            if (existingUser) {
+              await prisma.socialIdentity.create({
+                data: {
+                  provider: "DISCORD",
+                  providerId: profile.id,
+                  userId: existingUser.id,
+                },
+              });
+
+              return done(null, existingUser);
+            }
+          } else {
+            const collidingUser = await prisma.user.findUnique({
+              where: { email },
+              select: { id: true },
+            });
+
+            if (collidingUser) {
+              return done(
+                new CustomError(
+                  "Verify your email with Discord before linking to an existing account",
+                  403,
+                ),
+              );
+            }
           }
         }
 
