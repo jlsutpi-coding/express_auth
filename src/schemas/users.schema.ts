@@ -1,39 +1,30 @@
 import z from "zod";
-import { normalizeEmail } from "../utils/normalize";
+import {
+  displayNameSchema,
+  emailSchema,
+  passwordSchema,
+  usernameSchema,
+} from "./shared.schema";
 
 export const updateUserProfileSchema = z
   .object({
-    username: z
-      .string()
-      .trim()
-      .min(4, "Username must be at least 4 characters.")
-      .max(30, "Username must be 30 characters or less")
-      .toLowerCase()
-      .regex(
-        /^[a-zA-Z0-9_]+$/,
-        "Username can only contain letters, numbers, and underscores.",
-      )
-      .optional(),
-    displayName: z
-      .string()
-      .trim()
-      .max(50, "Display name must be 50 characters or less")
-      .optional(),
-    email: z
-      .email("Invalid email address")
-      .trim()
-      .toLowerCase()
-      .transform((val) => normalizeEmail(val))
-      .optional(),
+    username: usernameSchema.optional(),
+    displayName: displayNameSchema.optional(),
+    email: emailSchema.optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided",
   });
 
-export const updateUserPasswordSchema = z.object({
-  currentPassword: z.string().min(6, "Current password is required").max(100),
-  newPassword: z.string().min(6, "New password is required").max(100),
-});
+export const updateUserPasswordSchema = z
+  .object({
+    currentPassword: passwordSchema,
+    newPassword: passwordSchema,
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "New password must be different from current password.",
+    path: ["newPassword"],
+  });
 
 export type UpdateUserProfileInput = z.infer<typeof updateUserProfileSchema>;
 export type UpdateUserPasswordInput = z.infer<typeof updateUserPasswordSchema>;
