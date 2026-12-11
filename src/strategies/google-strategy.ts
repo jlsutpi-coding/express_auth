@@ -1,6 +1,6 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { env } from "../config/env";
+import { env } from "../configs/env.app";
 import { prisma } from "../lib/prisma";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";

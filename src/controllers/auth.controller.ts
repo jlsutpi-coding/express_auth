@@ -1,7 +1,7 @@
 import { Prisma } from "../../generated/prisma";
 import { prisma } from "../lib/prisma";
 import { hashPassword } from "../utils/helpers";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { validateRegisterUser } from "../validators/auth.validator";
 import {
   normalizeDisplayName,
@@ -107,17 +107,17 @@ export const checkAuthStatus = (req: Request, res: Response) => {
 // @desc Handle user logout
 // @route POST /api/auth/logout
 // @access Public
-export const logoutUser = (req: Request, res: Response) => {
+export const logoutUser = (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) {
-    throw new CustomError("User is not authenticated.", 401);
+    return next(new CustomError("User is not authenticated.", 401));
   }
   req.logout((err) => {
     if (err) {
-      throw new CustomError("Error occurred while logging out.", 500);
+      return next(new CustomError("Error occurred while logging out.", 500));
     }
     req.session.destroy((err) => {
       if (err) {
-        throw new CustomError("Error destroying session.", 500);
+        return next(new CustomError("Error destroying session.", 500));
       }
       res.clearCookie("connect.sid");
       return res

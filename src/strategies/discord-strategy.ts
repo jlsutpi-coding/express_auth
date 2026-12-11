@@ -1,7 +1,7 @@
 import passport from "passport";
 import { Strategy as DiscordStrategy } from "passport-discord";
 import { prisma } from "../lib/prisma";
-import { env } from "../config/env";
+import { env } from "../configs/env.app";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
 

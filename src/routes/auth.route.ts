@@ -9,16 +9,17 @@ import {
   checkAuthStatus,
   discordLoginRedirect,
   googleLoginRedirect,
-  loginUser,
   logoutUser,
   registerUser,
 } from "../controllers/auth.controller";
+import { loginLocalStrategy } from "../middlewares/localStrategy.middleware";
 
 const authRouter = express.Router();
 
 authRouter.post("/register", registerUser);
 
-authRouter.post("/login", passport.authenticate("local"), loginUser);
+// authRouter.post("/login", passport.authenticate("local"), loginUser);
+authRouter.post("/login", loginLocalStrategy);
 
 authRouter.get("/discord", passport.authenticate("discord"));
 authRouter.get(

@@ -1,6 +1,5 @@
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../generated/prisma/client";
-import { baseEnv } from "../src/config/env";
 import { hashPassword } from "../src/utils/helpers";
 import { registerValidationSchema } from "../src/schemas/auth.schema";
 import z from "zod";
@@ -10,18 +9,19 @@ import {
   normalizeIdentifier,
 } from "../src/utils/normalize";
 import { safeUserSelect } from "../src/types/user.select";
+import { env } from "../src/configs/env.app";
 
-const adapter = new PrismaMariaDb(baseEnv.DATABASE_URL);
+const adapter = new PrismaMariaDb(env.DATABASE_URL);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
   // ---- Admin user ----
 
   const result = registerValidationSchema.safeParse({
-    email: baseEnv.ADMIN_EMAIL,
-    username: baseEnv.ADMIN_NAME,
-    displayName: baseEnv.ADMIN_NAME,
-    password: baseEnv.ADMIN_PASSWORD,
+    email: env.ADMIN_EMAIL,
+    username: env.ADMIN_NAME,
+    displayName: env.ADMIN_NAME,
+    password: env.ADMIN_PASSWORD,
   });
 
   if (!result.success) {

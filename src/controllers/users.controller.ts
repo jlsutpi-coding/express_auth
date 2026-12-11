@@ -32,7 +32,7 @@ export const updateUserProfile = async (req: Request, res: Response) => {
   const validation = validateUpdateUserProfile(req.body);
 
   if (!validation.success) {
-    throw new CustomError("Bad request.", 400);
+    throw new CustomError("Bad request.", 400, validation.error);
   }
 
   const { username, email, displayName } = validation.data;

@@ -30,25 +30,20 @@ export const getUserById = async (
 ) => {
   const { id } = req.params;
 
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id },
-      select: safeUserSelect,
-    });
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: safeUserSelect,
+  });
 
-    if (!user) {
-      throw new CustomError("User not found", 404);
-    }
-
-    return res.status(200).json({
-      ok: true,
-      msg: "Fetched user by ID.",
-      user,
-    });
-  } catch (error) {
-    console.error("Error fetching user by ID from admin: ", error);
-    throw new CustomError("Internal Server Error", 500);
+  if (!user) {
+    throw new CustomError("User not found", 404);
   }
+
+  return res.status(200).json({
+    ok: true,
+    msg: "Fetched user by ID.",
+    user,
+  });
 };
 
 // @desc Promote/Demote a user (make ADMIN)
@@ -76,32 +71,26 @@ export const updateUserRole = async (
 
   const { role } = result.data;
 
-  try {
-    const targetUser = await prisma.user.findUnique({ where: { id } });
-    if (!targetUser) {
-      throw new CustomError("User not found.", 404);
-    }
-
-    const updatedUser = await prisma.user.update({
-      where: {
-        id,
-      },
-      data: {
-        role,
-      },
-      select: safeUserSelect,
-    });
-
-    return res.status(200).json({
-      ok: true,
-      msg: "Updated user role.",
-      user: updatedUser,
-    });
-  } catch (error) {
-    console.error("Updating role from admin", error);
-
-    throw new CustomError("Internal Server Error", 500);
+  const targetUser = await prisma.user.findUnique({ where: { id } });
+  if (!targetUser) {
+    throw new CustomError("User not found.", 404);
   }
+
+  const updatedUser = await prisma.user.update({
+    where: {
+      id,
+    },
+    data: {
+      role,
+    },
+    select: safeUserSelect,
+  });
+
+  return res.status(200).json({
+    ok: true,
+    msg: "Updated user role.",
+    user: updatedUser,
+  });
 };
 
 // @desc Delete user by ID
@@ -121,28 +110,23 @@ export const deleteUserById = async (
     throw new CustomError("You cannot delete your own account.", 400);
   }
 
-  try {
-    const targetUser = await prisma.user.findUnique({
-      where: { id },
-    });
-    if (!targetUser) {
-      throw new CustomError("User not found.", 404);
-    }
-
-    if (targetUser.role === "ADMIN") {
-      throw new CustomError("You cannot delete another admin.", 403);
-    }
-
-    await prisma.user.delete({
-      where: { id },
-    });
-
-    return res.status(200).json({
-      ok: true,
-      msg: "User deleted successfully!.",
-    });
-  } catch (error) {
-    console.error("Deleting a user from ID", error);
-    throw new CustomError("Internal Server Error", 500);
+  const targetUser = await prisma.user.findUnique({
+    where: { id },
+  });
+  if (!targetUser) {
+    throw new CustomError("User not found.", 404);
   }
+
+  if (targetUser.role === "ADMIN") {
+    throw new CustomError("You cannot delete another admin.", 403);
+  }
+
+  await prisma.user.delete({
+    where: { id },
+  });
+
+  return res.status(200).json({
+    ok: true,
+    msg: "User deleted successfully!.",
+  });
 };

@@ -2,7 +2,7 @@ import express from "express";
 import { type Request, type Response, type NextFunction } from "express";
 
 import passport from "passport";
-import "./config/passport";
+import "./configs/passport";
 import "./strategies/local-strategy";
 import "./strategies/discord-strategy";
 
@@ -10,7 +10,7 @@ import expressSession from "express-session";
 import { PrismaSessionStore } from "@quixo3/prisma-session-store";
 
 import { prisma } from "./lib/prisma";
-import { env } from "./config/env";
+import { env } from "./configs/env.app";
 
 import userRouter from "./routes/user.route";
 import authRouter from "./routes/auth.route";
