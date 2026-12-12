@@ -1,6 +1,7 @@
 import express from "express";
-import { type Request, type Response, type NextFunction } from "express";
+import { type Request, type Response } from "express";
 
+import helmet from "helmet";
 import passport from "passport";
 import "./configs/passport";
 import "./strategies/local-strategy";
@@ -21,7 +22,7 @@ import { appEnv } from "./configs/env.app";
 const app = express();
 
 const PORT = appEnv.PORT;
-
+app.use(helmet());
 app.use(express.json());
 
 app.use(
