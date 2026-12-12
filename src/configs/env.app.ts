@@ -1,7 +1,6 @@
 // src/config/env.ts
 import "dotenv/config";
 import z from "zod";
-import { baseEnv } from "./env.base";
 
 const appSchema = z.object({
   DATABASE_URL: z.url("Must be a valid database URL."),
@@ -25,4 +24,3 @@ export type Env = z.infer<typeof appSchema>;
 
 // Parse and export validated environment variables
 export const appEnv = appSchema.parse(process.env); // for the application
-export const env = { ...appEnv, ...baseEnv };

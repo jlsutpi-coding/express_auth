@@ -1,16 +1,16 @@
 import passport from "passport";
 import { Strategy as DiscordStrategy } from "passport-discord";
 import { prisma } from "../lib/prisma";
-import { env } from "../configs/env.app";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
+import { appEnv } from "../configs/env.app";
 
 export default passport.use(
   new DiscordStrategy(
     {
-      clientID: env.DISCORD_CLIENT_ID,
-      clientSecret: env.DISCORD_CLIENT_SECRET,
-      callbackURL: env.DISCORD_CALLBACK_URL,
+      clientID: appEnv.DISCORD_CLIENT_ID,
+      clientSecret: appEnv.DISCORD_CLIENT_SECRET,
+      callbackURL: appEnv.DISCORD_CALLBACK_URL,
       scope: ["identify", "email", "guilds"],
     } as any,
     async (

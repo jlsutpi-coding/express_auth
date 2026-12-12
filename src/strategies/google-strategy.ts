@@ -1,17 +1,17 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { env } from "../configs/env.app";
 import { prisma } from "../lib/prisma";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
 import { normalizeDisplayName } from "../utils/normalize";
+import { appEnv } from "../configs/env.app";
 
 export default passport.use(
   new GoogleStrategy(
     {
-      clientID: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
-      callbackURL: env.GOOGLE_CALLBACK_URL,
+      clientID: appEnv.GOOGLE_CLIENT_ID,
+      clientSecret: appEnv.GOOGLE_CLIENT_SECRET,
+      callbackURL: appEnv.GOOGLE_CALLBACK_URL,
     },
     async (accessToken, refreshToken, profile, done) => {
       // 1. Look for existing identity

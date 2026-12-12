@@ -10,24 +10,24 @@ import expressSession from "express-session";
 import { PrismaSessionStore } from "@quixo3/prisma-session-store";
 
 import { prisma } from "./lib/prisma";
-import { env } from "./configs/env.app";
 
 import userRouter from "./routes/user.route";
 import authRouter from "./routes/auth.route";
 import adminRouter from "./routes/admin.route";
 import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
+import { appEnv } from "./configs/env.app";
 
 const app = express();
 
-const PORT = env.PORT;
+const PORT = appEnv.PORT;
 
 app.use(express.json());
 
 app.use(
   expressSession({
     cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 },
-    secret: env.COOKIE_SECRET,
+    secret: appEnv.COOKIE_SECRET,
     resave: false,
     saveUninitialized: false,
     store: new PrismaSessionStore(prisma, {

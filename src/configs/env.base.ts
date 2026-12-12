@@ -1,4 +1,5 @@
 import z from "zod";
+import "dotenv/config";
 
 const baseSchema = z.object({
   DATABASE_URL: z.url().min(1, "DATABASE_URL is required."),
