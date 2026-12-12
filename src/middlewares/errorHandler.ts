@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { CustomError } from "../utils/CustomError";
+import { ZodError } from "zod";
 
 export const errorHandler = (
   error: unknown,
@@ -7,17 +8,36 @@ export const errorHandler = (
   res: Response,
   next: NextFunction,
 ) => {
-  let statusCode = 500;
-  let message = "Internal Server Error";
-  let errorData = undefined;
-
   if (error instanceof CustomError) {
-    statusCode = error.statusCode;
-    message = error.message;
-    errorData = error.issues;
-  } else if (error instanceof Error) {
-    message = error.message;
+    return res.status(error.statusCode).json({
+      ok: false,
+      message: error.message,
+      error: error.issues,
+    });
   }
 
-  res.status(statusCode).json({ ok: false, msg: message, errors: errorData });
+  if (error instanceof ZodError) {
+    return res.status(400).json({
+      ok: false,
+      message: "Validation failed.",
+      error: error.issues,
+    });
+  }
+
+  if (
+    error instanceof SyntaxError &&
+    "status" in error &&
+    error.status === 400
+  ) {
+    return res.status(400).json({
+      ok: false,
+      message: "Invalid Json payload.",
+    });
+  }
+
+  console.log(error);
+  return res.status(500).json({
+    ok: false,
+    message: "Internal Server Error",
+  });
 };

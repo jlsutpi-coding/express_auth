@@ -3,14 +3,15 @@ import { normalizeEmail } from "../utils/normalize";
 
 export const passwordSchema = z
   .string()
+  .trim()
   .min(8, "Password must be at least 8 characters.")
   .max(100, "Password must be at most 100 characters.");
 
 export const usernameSchema = z
   .string()
+  .trim()
   .min(4, "Username must be at least 4 characters.")
   .max(50, "Username must be at most 50 characters.")
-  .trim()
   .toLowerCase()
   .regex(
     /^[a-zA-Z0-9_]+$/,
