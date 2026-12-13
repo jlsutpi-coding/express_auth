@@ -2,6 +2,8 @@ import express from "express";
 import { type Request, type Response } from "express";
 
 import helmet from "helmet";
+import cors, { type CorsOptions } from "cors";
+
 import passport from "passport";
 import "./configs/passport";
 import "./strategies/local-strategy";
@@ -17,17 +19,45 @@ import authRouter from "./routes/auth.route";
 import adminRouter from "./routes/admin.route";
 import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
+
 import { appEnv } from "./configs/env.app";
 
+const isProd = process.env.NODE_ENV === "production";
+
 const app = express();
+
+const allowedOrigins = ["http://localhost:5173", "http://localhost:3000"];
+const corsOption: CorsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`Origin ${origin} not allowed by CORS.`));
+    }
+  },
+  methods: ["GET", "POST", "PATCH", "DELETE", "PUT"],
+  credentials: true,
+};
+
+if (isProd) {
+  app.set("trust proxy", 1);
+}
 
 const PORT = appEnv.PORT;
 app.use(helmet());
 app.use(express.json());
+app.use(cors(corsOption));
 
 app.use(
   expressSession({
-    cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 },
+    name: "connect.id",
+
+    cookie: {
+      httpOnly: true,
+      secure: isProd,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      sameSite: isProd ? "none" : "lax",
+    },
     secret: appEnv.COOKIE_SECRET,
     resave: false,
     saveUninitialized: false,
