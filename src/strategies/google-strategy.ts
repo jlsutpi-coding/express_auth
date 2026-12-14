@@ -5,6 +5,7 @@ import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
 import { normalizeDisplayName } from "../utils/normalize";
 import { appEnv } from "../configs/env.app";
+import { createOAuthUsername } from "../utils/oAuthUsername";
 
 export default passport.use(
   new GoogleStrategy(
@@ -77,10 +78,7 @@ export default passport.use(
 
         // 4. Otherwise create a new user + identity
 
-        const userName = profile.username
-          ? `$google_${profile.username}_${profile.id.slice(-6)}`
-          : `$google_${profile.id}`;
-
+        const userName = createOAuthUsername(profile.provider, profile);
         const displayName = normalizeDisplayName(profile.displayName, userName);
 
         const newUser = await prisma.user.create({

@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
 import { appEnv } from "../configs/env.app";
+import { createOAuthUsername } from "../utils/oAuthUsername";
 
 export default passport.use(
   new DiscordStrategy(
@@ -74,10 +75,17 @@ export default passport.use(
         }
 
         // 3. Otherwise create a new user + identity
+
+        const username = createOAuthUsername(
+          profile.provider ?? "discord",
+          profile,
+        );
+        const displayName = profile.global_name ?? profile.username ?? username;
+
         const newUser = await prisma.user.create({
           data: {
-            username: profile.username,
-            displayName: profile.global_name ?? profile.username,
+            username,
+            displayName,
             email,
             identities: {
               create: {
