@@ -21,6 +21,7 @@ import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
 
 import { appEnv } from "./configs/env.app";
+import { CustomError } from "./utils/CustomError";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -32,7 +33,7 @@ const corsOption: CorsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error(`Origin ${origin} not allowed by CORS.`));
+      callback(new CustomError(`Origin ${origin} not allowed by CORS.`, 403));
     }
   },
   methods: ["GET", "POST", "PATCH", "DELETE", "PUT"],
@@ -50,8 +51,6 @@ app.use(cors(corsOption));
 
 app.use(
   expressSession({
-    name: "connect.id",
-
     cookie: {
       httpOnly: true,
       secure: isProd,
