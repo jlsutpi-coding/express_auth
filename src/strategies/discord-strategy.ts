@@ -5,6 +5,7 @@ import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
 import { appEnv } from "../configs/env.app";
 import { createOAuthUsername } from "../utils/oAuthUsername";
+import { normalizeEmail } from "../utils/normalize";
 
 export default passport.use(
   new DiscordStrategy(
@@ -35,7 +36,7 @@ export default passport.use(
         if (existingIdentity) {
           return done(null, existingIdentity.user);
         }
-        const email = profile.email ?? null;
+        const email = normalizeEmail(profile.email);
         const isEmailVerified = profile.verified;
 
         // 2. Link only when email is present and not explicitly unverified

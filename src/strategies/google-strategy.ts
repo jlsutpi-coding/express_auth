@@ -3,7 +3,7 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { prisma } from "../lib/prisma";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
-import { normalizeDisplayName } from "../utils/normalize";
+import { normalizeDisplayName, normalizeEmail } from "../utils/normalize";
 import { appEnv } from "../configs/env.app";
 import { createOAuthUsername } from "../utils/oAuthUsername";
 
@@ -33,7 +33,7 @@ export default passport.use(
 
         // 2. Read primary email and its verification flag
         const primaryEmail = profile.emails?.[0];
-        const email = primaryEmail?.value;
+        const email = normalizeEmail(primaryEmail?.value);
         const isEmailVerified = primaryEmail?.verified;
 
         if (!email) {

@@ -3,7 +3,6 @@ import { normalizeEmail } from "../utils/normalize";
 
 export const passwordSchema = z
   .string()
-  .trim()
   .min(8, "Password must be at least 8 characters.")
   .max(100, "Password must be at most 100 characters.");
 
@@ -25,7 +24,8 @@ export const displayNameSchema = z
   .max(50, "Display name must be 50 characters or less.");
 
 export const emailSchema = z
-  .email("Invalid email address.")
+  .string()
   .trim()
   .toLowerCase()
+  .pipe(z.email("Invalid email address."))
   .transform((val) => normalizeEmail(val));
