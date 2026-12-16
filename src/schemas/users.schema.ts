@@ -18,13 +18,17 @@ export const updateUserProfileSchema = z
 
 export const updateUserPasswordSchema = z
   .object({
-    currentPassword: passwordSchema,
+    currentPassword: passwordSchema.optional(),
     newPassword: passwordSchema,
   })
-  .refine((data) => data.currentPassword !== data.newPassword, {
-    message: "New password must be different from current password.",
-    path: ["newPassword"],
-  });
+  .refine(
+    (data) =>
+      !data.currentPassword || data.currentPassword !== data.newPassword,
+    {
+      message: "New password must be different from current password.",
+      path: ["newPassword"],
+    },
+  );
 
 export type UpdateUserProfileInput = z.infer<typeof updateUserProfileSchema>;
 export type UpdateUserPasswordInput = z.infer<typeof updateUserPasswordSchema>;
