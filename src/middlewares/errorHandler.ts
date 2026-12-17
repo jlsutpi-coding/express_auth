@@ -12,7 +12,7 @@ export const errorHandler = (
   if (error instanceof CustomError) {
     return res.status(error.statusCode).json({
       ok: false,
-      message: error.message,
+      msg: error.message,
       error: error.issues,
     });
   }
@@ -20,7 +20,7 @@ export const errorHandler = (
   if (error instanceof ZodError) {
     return res.status(400).json({
       ok: false,
-      message: "Validation failed.",
+      msg: "Validation failed.",
       error: error.issues,
     });
   }
@@ -32,7 +32,7 @@ export const errorHandler = (
   ) {
     return res.status(400).json({
       ok: false,
-      message: "Invalid Json payload.",
+      msg: "Invalid Json payload.",
     });
   }
 
@@ -40,17 +40,17 @@ export const errorHandler = (
     if (error.code === "P2002") {
       return res.status(409).json({
         ok: false,
-        message: "Resource already exists.",
+        msg: "Resource already exists.",
       });
     } else if (error.code === "P2025") {
       return res.status(404).json({
         ok: false,
-        message: "Resource not found.",
+        msg: "Resource not found.",
       });
     } else if (error.code === "P2003") {
       return res.status(400).json({
         ok: false,
-        message: "Invalid reference.",
+        msg: "Invalid reference.",
       });
     }
   }
@@ -58,6 +58,6 @@ export const errorHandler = (
   console.error(error);
   return res.status(500).json({
     ok: false,
-    message: "Internal Server Error",
+    msg: "Internal Server Error",
   });
 };
