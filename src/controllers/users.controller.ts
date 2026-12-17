@@ -8,6 +8,7 @@ import { comparePassword, hashPassword } from "../utils/helpers";
 import { normalizeDisplayName } from "../utils/normalize";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
+import { Prisma } from "../../generated/prisma";
 
 // @desc Get user profile
 // @route GET /api/users/profile
@@ -60,9 +61,12 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     return res
       .status(200)
       .json({ ok: true, msg: "Profile updated", user: updateUser });
-  } catch (error: any) {
-    if (error.code === "P2002") {
-      throw new CustomError("Bad request.", 409);
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new CustomError("Email or username is already in use.", 409);
     }
     console.error("Updating User profile data", error);
     throw new CustomError("Internal Server Error", 500);
