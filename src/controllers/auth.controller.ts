@@ -108,9 +108,6 @@ export const checkAuthStatus = (req: Request, res: Response) => {
 // @route POST /api/auth/logout
 // @access Public
 export const logoutUser = (req: Request, res: Response, next: NextFunction) => {
-  if (!req.user) {
-    return next(new CustomError("User is not authenticated.", 401));
-  }
   req.logout((err) => {
     if (err) {
       return next(new CustomError("Error occurred while logging out.", 500));

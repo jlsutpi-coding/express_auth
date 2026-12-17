@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { CustomError } from "../utils/CustomError";
 import { ZodError } from "zod";
+import { Prisma } from "../../generated/prisma";
 
 export const errorHandler = (
   error: unknown,
@@ -11,7 +12,7 @@ export const errorHandler = (
   if (error instanceof CustomError) {
     return res.status(error.statusCode).json({
       ok: false,
-      message: error.message,
+      msg: error.message,
       error: error.issues,
     });
   }
@@ -19,7 +20,7 @@ export const errorHandler = (
   if (error instanceof ZodError) {
     return res.status(400).json({
       ok: false,
-      message: "Validation failed.",
+      msg: "Validation failed.",
       error: error.issues,
     });
   }
@@ -31,13 +32,32 @@ export const errorHandler = (
   ) {
     return res.status(400).json({
       ok: false,
-      message: "Invalid Json payload.",
+      msg: "Invalid Json payload.",
     });
   }
 
-  console.log(error);
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        ok: false,
+        msg: "Resource already exists.",
+      });
+    } else if (error.code === "P2025") {
+      return res.status(404).json({
+        ok: false,
+        msg: "Resource not found.",
+      });
+    } else if (error.code === "P2003") {
+      return res.status(400).json({
+        ok: false,
+        msg: "Invalid reference.",
+      });
+    }
+  }
+
+  console.error(error);
   return res.status(500).json({
     ok: false,
-    message: "Internal Server Error",
+    msg: "Internal Server Error",
   });
 };

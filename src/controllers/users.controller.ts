@@ -8,6 +8,7 @@ import { comparePassword, hashPassword } from "../utils/helpers";
 import { normalizeDisplayName } from "../utils/normalize";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
+import { Prisma } from "../../generated/prisma";
 
 // @desc Get user profile
 // @route GET /api/users/profile
@@ -60,9 +61,12 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     return res
       .status(200)
       .json({ ok: true, msg: "Profile updated", user: updateUser });
-  } catch (error: any) {
-    if (error.code === "P2002") {
-      throw new CustomError("Bad request.", 409);
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new CustomError("Email or username is already in use.", 409);
     }
     console.error("Updating User profile data", error);
     throw new CustomError("Internal Server Error", 500);
@@ -73,37 +77,46 @@ export const updateUserProfile = async (req: Request, res: Response) => {
 // @route PATCH /api/users/password
 // @access Private (User)
 export const updatePassword = async (req: Request, res: Response) => {
-  const validation = validateUpdateUserPassword(req.body);
-
+  // 1. Validate the request body
   if (!req.user) {
     throw new CustomError("Unauthorized", 401);
   }
 
+  // 2. Validate the request body
+  const validation = validateUpdateUserPassword(req.body);
   if (!validation.success) {
-    throw new CustomError("Bad request.", 400);
+    throw new CustomError("Bad request.", 400, validation.error);
   }
-  // Fetch the user from the database using the authenticated user's ID
+  // 3. Validate the request body Fetch the user from the database using the authenticated user's ID
   const user = await prisma.user.findUnique({
     where: { id: req.user.id },
   });
   if (!user) {
     throw new CustomError("User not found.", 404);
   }
-  if (user.passwordHash === null) {
-    throw new CustomError("Bad request.", 400);
-  }
 
   const { currentPassword, newPassword } = validation.data;
+
+  // 4. Validate the current password and the new password
+  // Only local accounts (with a password) need to prove the current password.
   // validate the current password
-  const validPassword = await comparePassword(
-    currentPassword,
-    user.passwordHash,
-  );
-  if (!validPassword) {
-    throw new CustomError("Bad request.", 400);
+  if (user.passwordHash) {
+    if (!currentPassword) {
+      throw new CustomError("Current password is required.", 400);
+    } else {
+      // Compare the current password with the hashed password in the database
+      const validPassword = await comparePassword(
+        currentPassword,
+        user.passwordHash,
+      );
+
+      if (!validPassword) {
+        throw new CustomError("Current password is incorrect.", 400);
+      }
+    }
   }
 
-  // Hash the new password
+  // 5. Hash the new password and update the user's password in the database
   const hashedNewPassword = await hashPassword(newPassword);
 
   await prisma.user.update({

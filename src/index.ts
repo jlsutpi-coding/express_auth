@@ -6,8 +6,6 @@ import cors, { type CorsOptions } from "cors";
 
 import passport from "passport";
 import "./configs/passport";
-import "./strategies/local-strategy";
-import "./strategies/discord-strategy";
 
 import expressSession from "express-session";
 import { PrismaSessionStore } from "@quixo3/prisma-session-store";
