@@ -13,7 +13,7 @@ const appSchema = z.object({
 
   GOOGLE_CLIENT_ID: z.string().min(1, "Google Client ID is required"),
   GOOGLE_CLIENT_SECRET: z.string().min(1, "Google Client Secret is required."),
-  GOOGLE_CALLBACK_URL: z.string().min(1, "Must be a valid callback URL."),
+  GOOGLE_CALLBACK_URL: z.url("Must be a valid callback URL."),
 
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   COOKIE_SECRET: z.string().min(32, "COOKIE_SECRET is required."),

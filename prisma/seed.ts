@@ -41,7 +41,7 @@ async function main() {
   const normalizedEmail = normalizeEmail(result.data.email);
 
   if (!normalizedEmail) {
-    console.error("Admin seed requires a valid AdMIN_EMAIL.");
+    console.error("Admin seed requires a valid ADMIN_EMAIL.");
     process.exit(1);
   }
 

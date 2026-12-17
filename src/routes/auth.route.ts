@@ -1,12 +1,8 @@
 import express from "express";
 
 import { rateLimit } from "express-rate-limit";
-
 import passport from "passport";
-import "../strategies/discord-strategy";
-import "../strategies/local-strategy";
 
-import "../strategies/google-strategy";
 import {
   checkAuthStatus,
   discordLoginRedirect,
@@ -18,7 +14,7 @@ import { loginLocalStrategy } from "../middlewares/localStrategy.middleware";
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // limit each IP to 10 requests per windowMs
+  limit: 10, // limit each IP to 10 requests per windowMs
   standardHeaders: true, // Send modern RateLimit-* response headers
   legacyHeaders: false, // Optional to disable the X-RateLimit headers
   message: { ok: false, msg: "Too many requests. Please try again later." },

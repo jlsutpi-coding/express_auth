@@ -2,6 +2,7 @@ import passport from "passport";
 import { prisma } from "../lib/prisma";
 import "../strategies/discord-strategy";
 import "../strategies/local-strategy";
+import "../strategies/google-strategy";
 
 passport.serializeUser((user, done) => {
   const u = user as Express.User;
