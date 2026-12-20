@@ -1,4 +1,3 @@
-import { Prisma } from "../../generated/prisma";
 import { prisma } from "../lib/prisma";
 import { hashPassword } from "../utils/helpers";
 import type { NextFunction, Request, Response } from "express";
@@ -10,11 +9,15 @@ import {
 } from "../utils/normalize";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
+import type { ApiResponse } from "../types/api";
 
 // @desc Register a new user
 // @route POST /api/auth
 // @access Public
-export const registerUser = async (req: Request, res: Response) => {
+export const registerUser = async (
+  req: Request,
+  res: Response<ApiResponse>,
+) => {
   // 1. validate the data
   const validation = validateRegisterUser(req.body);
 
@@ -32,72 +35,82 @@ export const registerUser = async (req: Request, res: Response) => {
     normalizedName,
   );
 
-  try {
-    // 3.Hash password and create user in Mysql
-    const hashedPassword = await hashPassword(password);
+  // 3.Hash password and create user in Mysql
+  const hashedPassword = await hashPassword(password);
 
-    const createdUser = await prisma.user.create({
-      data: {
-        username: normalizedName,
-        email: normalizedEmail,
-        passwordHash: hashedPassword,
-        displayName: normalizedDisplayName,
-      },
-      select: safeUserSelect,
-    });
+  const createdUser = await prisma.user.create({
+    data: {
+      username: normalizedName,
+      email: normalizedEmail,
+      passwordHash: hashedPassword,
+      displayName: normalizedDisplayName,
+    },
+    select: safeUserSelect,
+  });
 
-    return res
-      .status(201)
-      .json({ ok: true, msg: `User created: ${createdUser.id}` });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      throw new CustomError("Username or email already taken.", 409);
-    }
-    console.error("Error creating user:", error);
-    throw new CustomError("Internal Server Error", 500);
-  }
+  return res
+    .status(201)
+    .json({ ok: true, msg: `User created: ${createdUser.id}` });
 };
 
 // @desc Handle user login
 // @route POST /api/auth/login
 // @access Public
-export const loginUser = (req: Request, res: Response) => {
+export const loginUser = (
+  req: Request,
+  res: Response<ApiResponse<Express.User>>,
+) => {
+  if (!req.user) {
+    throw new CustomError("Authentication failed.", 401);
+  }
   return res
     .status(200)
-    .json({ ok: true, msg: "Authentication successful.", user: req.user });
+    .json({ ok: true, msg: "Authentication successful.", data: req.user });
 };
 
 // @desc Handle Discord login redirect
 // @route GET /api/auth/discord/redirect
 // @access Public
-export const discordLoginRedirect = (req: Request, res: Response) => {
+export const discordLoginRedirect = (
+  req: Request,
+  res: Response<ApiResponse<Express.User>>,
+) => {
+  if (!req.user) {
+    throw new CustomError("Authentication failed.", 401);
+  }
   return res.status(200).json({
     ok: true,
     msg: "Discord authentication successful.",
-    user: req.user,
+    data: req.user,
   });
 };
 
-export const googleLoginRedirect = (req: Request, res: Response) => {
+export const googleLoginRedirect = (
+  req: Request,
+  res: Response<ApiResponse<Express.User>>,
+) => {
+  if (!req.user) {
+    throw new CustomError("Authentication failed.", 401);
+  }
   return res.status(200).json({
     ok: true,
     msg: "Google authentication successful.",
-    user: req.user,
+    data: req.user,
   });
 };
 
 // @desc Check authentication status
 // @route GET /api/auth/status
 // @access Public
-export const checkAuthStatus = (req: Request, res: Response) => {
+export const checkAuthStatus = (
+  req: Request,
+  res: Response<ApiResponse<Express.User>>,
+) => {
   if (req.isAuthenticated()) {
     return res.status(200).json({
       ok: true,
       msg: "User is authenticated.",
-      user: req.user,
+      data: req.user,
     });
   } else {
     throw new CustomError("User is not authenticated.", 401);
@@ -107,7 +120,11 @@ export const checkAuthStatus = (req: Request, res: Response) => {
 // @desc Handle user logout
 // @route POST /api/auth/logout
 // @access Public
-export const logoutUser = (req: Request, res: Response, next: NextFunction) => {
+export const logoutUser = (
+  req: Request,
+  res: Response<ApiResponse>,
+  next: NextFunction,
+) => {
   req.logout((err) => {
     if (err) {
       return next(new CustomError("Error occurred while logging out.", 500));

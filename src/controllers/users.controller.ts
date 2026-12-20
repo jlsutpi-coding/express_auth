@@ -8,25 +8,31 @@ import { comparePassword, hashPassword } from "../utils/helpers";
 import { normalizeDisplayName } from "../utils/normalize";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
-import { Prisma } from "../../generated/prisma";
+import type { ApiResponse } from "../types/api";
 
 // @desc Get user profile
 // @route GET /api/users/profile
 // @access Private (User)
-export const getUserProfile = (req: Request, res: Response) => {
+export const getUserProfile = (
+  req: Request,
+  res: Response<ApiResponse<Express.User>>,
+) => {
   if (!req.user) {
     throw new CustomError("Unauthorized.", 401);
   }
   const user = req.user;
   return res
     .status(200)
-    .send({ ok: true, msg: "User profile route is working!", user: user });
+    .send({ ok: true, msg: "User profile route is working!", data: user });
 };
 
 // @desc Update user profile
 // @route PATCH /api/users/profile
 // @access Private (User)
-export const updateUserProfile = async (req: Request, res: Response) => {
+export const updateUserProfile = async (
+  req: Request,
+  res: Response<ApiResponse<Express.User>>,
+) => {
   if (!req.user) {
     throw new CustomError("Unauthorized.", 401);
   }
@@ -52,31 +58,23 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     updateData.displayName = normalizeDisplayName(displayName, fallbackName);
   }
 
-  try {
-    const updateUser = await prisma.user.update({
-      where: { id: req.user.id },
-      data: updateData,
-      select: safeUserSelect,
-    });
-    return res
-      .status(200)
-      .json({ ok: true, msg: "Profile updated", user: updateUser });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      throw new CustomError("Email or username is already in use.", 409);
-    }
-    console.error("Updating User profile data", error);
-    throw new CustomError("Internal Server Error", 500);
-  }
+  const updateUser = await prisma.user.update({
+    where: { id: req.user.id },
+    data: updateData,
+    select: safeUserSelect,
+  });
+  return res
+    .status(200)
+    .json({ ok: true, msg: "Profile updated", data: updateUser });
 };
 
 // @desc Update user password
 // @route PATCH /api/users/password
 // @access Private (User)
-export const updatePassword = async (req: Request, res: Response) => {
+export const updatePassword = async (
+  req: Request,
+  res: Response<ApiResponse>,
+) => {
   // 1. Validate the request body
   if (!req.user) {
     throw new CustomError("Unauthorized", 401);
