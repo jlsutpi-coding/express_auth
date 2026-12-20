@@ -97,11 +97,7 @@ export default passport.use(
         });
         return done(null, newUser);
       } catch (error) {
-        console.error("Error in Google Oauth", error);
-        if (error instanceof CustomError) {
-          return done(error);
-        }
-        return done(new CustomError("Internal Server Error", 500));
+        return done(error);
       }
     },
   ),

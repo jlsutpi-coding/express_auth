@@ -24,6 +24,6 @@ passport.deserializeUser(async (id, done) => {
 
     done(null, user);
   } catch (err) {
-    done(err);
+    return done(err);
   }
 });
