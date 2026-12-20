@@ -3,22 +3,21 @@ import { prisma } from "../lib/prisma";
 import { validateUserRole } from "../validators/admin.validator";
 import { safeUserSelect } from "../types/user.select";
 import { CustomError } from "../utils/CustomError";
+import type { ApiResponse } from "../types/api";
 
 // @desc get All User from Admin
 // @route GET /api/admin/users
 // @access Private(ADMIN)
-export const getAllUsers = async (req: Request, res: Response) => {
-  try {
-    const allUsers = await prisma.user.findMany({
-      select: safeUserSelect,
-    });
-    return res
-      .status(200)
-      .json({ ok: true, msg: "Fetched all users", allUsers });
-  } catch (error) {
-    console.error("Error fetching all users from admin", error);
-    throw new CustomError("Internal Server Error", 500);
-  }
+export const getAllUsers = async (
+  req: Request,
+  res: Response<ApiResponse<Express.User[]>>,
+) => {
+  const allUsers = await prisma.user.findMany({
+    select: safeUserSelect,
+  });
+  return res
+    .status(200)
+    .json({ ok: true, msg: "Fetched all users", data: allUsers });
 };
 
 // @desc Fetch one user by ID
@@ -26,7 +25,7 @@ export const getAllUsers = async (req: Request, res: Response) => {
 // @access Private(ADMIN)
 export const getUserById = async (
   req: Request<{ id: string }>,
-  res: Response,
+  res: Response<ApiResponse<Express.User>>,
 ) => {
   const { id } = req.params;
 
@@ -42,7 +41,7 @@ export const getUserById = async (
   return res.status(200).json({
     ok: true,
     msg: "Fetched user by ID.",
-    user,
+    data: user,
   });
 };
 
@@ -51,7 +50,7 @@ export const getUserById = async (
 // @access Private(ADMIN)
 export const updateUserRole = async (
   req: Request<{ id: string }, {}, { role: "ADMIN" | "USER" }>,
-  res: Response,
+  res: Response<ApiResponse<Express.User>>,
 ) => {
   const { id } = req.params;
 
@@ -89,7 +88,7 @@ export const updateUserRole = async (
   return res.status(200).json({
     ok: true,
     msg: "Updated user role.",
-    user: updatedUser,
+    data: updatedUser,
   });
 };
 
@@ -98,7 +97,7 @@ export const updateUserRole = async (
 // @access Private(Admin)
 export const deleteUserById = async (
   req: Request<{ id: string }>,
-  res: Response,
+  res: Response<ApiResponse>,
 ) => {
   const currentUser = req.user;
   if (!currentUser) {

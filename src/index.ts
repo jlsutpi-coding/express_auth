@@ -20,6 +20,7 @@ import { errorHandler } from "./middlewares/errorHandler";
 
 import { appEnv } from "./configs/env.app";
 import { CustomError } from "./utils/CustomError";
+import type { ApiResponse } from "./types/api";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -72,8 +73,8 @@ app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 
-app.get("/", (req: Request, res: Response) => {
-  res.status(200).send({ ok: true, msg: "Welcome to the API!" });
+app.get("/", (req: Request, res: Response<ApiResponse>) => {
+  res.status(200).send({ ok: true, msg: "Welcome to the API!", data: null });
 });
 
 // Catch unknown route
